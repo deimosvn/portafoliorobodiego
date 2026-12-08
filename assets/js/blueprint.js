@@ -468,6 +468,14 @@
      TARJETAS DE DISEÑO: vista previa que se explosiona con el scroll
      ===================================================================== */
   const previews = [];
+  // Ficha técnica de cada diseño para el visor de proyectos: piezas, escala y envolvente medida en mm
+  const SIZES = {};
+  window.cadSpec = key => {
+    const d = DESIGNS[key];
+    if (!d) return null;
+    return { code: d.code, name: d.name, scale: d.scale, crumbs: d.crumbs, note: d.note, size: SIZES[key] || null,
+      parts: d.parts.map(p => ({ n: p.n, m: p.m, p: p.p, q: p.q })) };
+  };
   document.querySelectorAll('canvas.draw').forEach((canvas, idx) => {
     const def = DESIGNS[canvas.dataset.model];
     const renderer = def && makeRenderer(canvas);
@@ -475,6 +483,7 @@
     const scene = new T.Scene();
     const cam = new T.OrthographicCamera(-1, 1, 1, -1, -80, 80);
     const asm = assemble(def), m = measure(asm);
+    SIZES[canvas.dataset.model] = { x: m.size0.x * def.unit, y: m.size0.y * def.unit, z: m.size0.z * def.unit };
     asm.model.position.set(-m.c.x, -m.b0.min.y, -m.c.z);
     const pivot = new T.Group(); pivot.add(asm.model); scene.add(pivot);
     const g = Math.ceil((m.rh + 0.1) / def.grid) * def.grid;
