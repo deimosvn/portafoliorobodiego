@@ -1,6 +1,5 @@
-// Motion design del inicio: reloj de Mexicali, nombre con eje variable que reacciona al cursor,
-// frase rotativa que se decodifica, demo de Qubiko (idea → proyecto), botones magnéticos,
-// tarjetas con foco de luz y rótulo de la figura que se escribe solo.
+// Motion design del inicio: nombre con eje variable que reacciona al cursor, frase rotativa que se decodifica,
+// demo de Qubiko (idea → proyecto), botones magnéticos y tarjetas con foco de luz.
 (function hero() {
   const hero = document.getElementById('inicio');
   if (!hero) return;
@@ -12,23 +11,9 @@
   const cjk = () => /^(ja|zh)/.test(I.lang || '');
   const watch = (el, fn, opts) => { if (el && 'IntersectionObserver' in window) new IntersectionObserver(([en]) => fn(en.isIntersecting), opts).observe(el); };
 
-  // ---------- reloj local de Mexicali ----------
-  const clock = document.getElementById('heroClock');
-  function tick() {
-    if (!clock) return;
-    try {
-      const d = new Date();
-      clock.textContent = new Intl.DateTimeFormat(I.locale || 'es-MX', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/Tijuana', timeZoneName: 'short' }).format(d);
-      clock.dateTime = d.toISOString();
-    } catch (e) { clock.textContent = ''; }
-  }
-  tick();
-  setInterval(tick, 15000);
-  document.addEventListener('langchange', tick);
-
   // ---------- nombre: cada letra ensancha su eje variable cerca del cursor ----------
   const letters = $$('.hn-w>span', hero);
-  const top = $('.hero-top', hero);
+  const top = $('.hero-copy', hero);
   if (fine && !reduce && top && letters.length) {
     let px = 0, py = 0, on = false, raf = 0;
     const apply = () => {
@@ -152,22 +137,6 @@
     c.style.setProperty('--mx', Math.round(e.clientX - r.left) + 'px');
     c.style.setProperty('--my', Math.round(e.clientY - r.top) + 'px');
   }));
-
-  // ---------- rótulo de la figura que se escribe al arrancar la escena ----------
-  const fig = $('.stage .fig-label', hero);
-  if (fig && !reduce) {
-    const full = fig.textContent;
-    let i = 0, stop = false;
-    fig.textContent = '';
-    const type = () => {
-      if (stop) return;
-      i++;
-      fig.textContent = full.slice(0, i) + (i < full.length ? '▍' : '');
-      if (i < full.length) setTimeout(type, 16);
-    };
-    setTimeout(type, 1150);
-    document.addEventListener('langchange', () => { stop = true; }, { once: true });
-  }
 
   // ---------- las animaciones decorativas se pausan fuera de pantalla ----------
   $$('.hb-fig, .marquee', hero).forEach(el => watch(el, v => el.classList.toggle('is-paused', !v)));

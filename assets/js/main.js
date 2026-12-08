@@ -129,6 +129,18 @@
       [siN, siT].forEach(el => { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); });
     }
     menuLinks.forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + sec.id ? 'true' : 'false'));
+    placeInd();
+  }
+  // Píldora que se desliza dentro del menú hasta la sección actual
+  const menu = document.querySelector('.topbar .menu');
+  function placeInd() {
+    if (!menu) return;
+    const a = menu.querySelector('a[aria-current="true"]');
+    if (!a || !a.offsetWidth) { menu.style.setProperty('--io', '0'); return; }
+    const r = a.getBoundingClientRect(), m = menu.getBoundingClientRect();
+    menu.style.setProperty('--ix', (r.left - m.left - menu.clientLeft).toFixed(1) + 'px');
+    menu.style.setProperty('--iw', r.width.toFixed(1) + 'px');
+    menu.style.setProperty('--io', '1');
   }
 
   function update() {
@@ -182,8 +194,10 @@
   let ticking = false;
   const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; update(); }); } };
   addEventListener('scroll', request, { passive: true });
-  addEventListener('resize', () => { measureOffsets(); request(); });
+  addEventListener('resize', () => { measureOffsets(); placeInd(); request(); });
   document.addEventListener('langchange', () => { if (current >= 0) setSheet(current, true); measureOffsets(); request(); });
+  // las fuentes cambian el ancho de los enlaces: se vuelve a medir cuando terminan de cargar
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeInd);
   update();
 
   // ---------- contadores ----------
@@ -204,19 +218,21 @@
     document.querySelectorAll('[data-count]').forEach(c => co.observe(c));
   }
 
-  // ---------- retícula con coordenadas y foco de luz en el hero ----------
-  const stage = document.getElementById('stage');
-  const xh = stage && stage.querySelector('.xh');
-  if (xh) {
-    const label = xh.querySelector('span');
-    stage.addEventListener('pointermove', e => {
-      const r = stage.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      xh.style.setProperty('--x', x + 'px');
-      xh.style.setProperty('--y', y + 'px');
-      stage.style.setProperty('--sx', x.toFixed(0) + 'px');
-      stage.style.setProperty('--sy', y.toFixed(0) + 'px');
-      label.textContent = 'X ' + Math.round((x / r.width) * 8000 - 4000) + ' · Y ' + Math.round((1 - y / r.height) * 4000) + ' mm';
-    });
+  // ---------- cuadrículas azules: barrido al entrar, deriva pausada fuera de pantalla y foco de luz bajo el cursor ----------
+  const figs = [...document.querySelectorAll('.bp-fig, .hb-fig, .q-demo, .area-fig, .sim, .cad-view, .mini-fig')];
+  if ('IntersectionObserver' in window) {
+    const fo = new IntersectionObserver(entries => entries.forEach(en => {
+      en.target.classList.toggle('is-off', !en.isIntersecting);
+      if (en.isIntersecting) en.target.classList.add('is-in');
+    }), { threshold: 0.2 });
+    figs.forEach(f => fo.observe(f));
   }
+  if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) figs.forEach(f => {
+    f.addEventListener('pointermove', e => {
+      const r = f.getBoundingClientRect();
+      f.style.setProperty('--sx', Math.round(e.clientX - r.left) + 'px');
+      f.style.setProperty('--sy', Math.round(e.clientY - r.top) + 'px');
+    });
+    f.addEventListener('pointerleave', () => { f.style.removeProperty('--sx'); f.style.removeProperty('--sy'); });
+  });
 })();
