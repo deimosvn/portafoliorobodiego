@@ -35,7 +35,7 @@
   // ---------- frase rotativa: las letras se decodifican como en una terminal ----------
   const rot = document.getElementById('heroRot');
   const rotSr = document.getElementById('heroRotSr');
-  const WORDS = ['startups de IA', 'robots que aprenden', 'hardware educativo', 'comunidad de founders'];
+  const WORDS = ['startups de IA', 'robots autónomos', 'sistemas ciberfísicos', 'arquitecturas inteligentes'];
   const GLYPHS = '01<>/\\[]{}=+*#%_';
   const words = () => WORDS.map(w => I.tr(w));
   let wi = 0, scr = 0, topOn = true;

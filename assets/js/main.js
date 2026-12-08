@@ -1,4 +1,4 @@
-// Interfaz y motor de scroll: tema, índice, desplazamiento suave, cambio de hoja entre secciones, láminas apiladas y animaciones ligadas al scroll.
+// Interfaz: tema, pestañas por sección (con enlace propio y transición), índice, paginador, desplazamiento suave, láminas apiladas y animaciones ligadas al scroll.
 (function ui() {
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -71,31 +71,164 @@
     const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
     requestAnimationFrame(raf);
   }
-  const index = document.getElementById('index');
-  function goTo(hash) {
-    const el = hash === '#inicio' ? document.body : document.querySelector(hash);
-    if (!el) return;
-    if (lenis) lenis.scrollTo(hash === '#inicio' ? 0 : el, { offset: -64, duration: 1.4 });
-    else (hash === '#inicio' ? window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }) : el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }));
+  const topbar = document.querySelector('.topbar');
+  const headH = () => (topbar ? topbar.offsetHeight : 0) + 14;
+  // Las láminas fijas (sticky) reportan su posición pegada, no la real: se mide con el elemento en su lugar
+  const yOf = el => {
+    const st = getComputedStyle(el).position === 'sticky';
+    if (st) el.style.position = 'static';
+    const y = el.getBoundingClientRect().top + scrollY - headH();
+    if (st) el.style.position = '';
+    return y;
+  };
+  function scrollToY(y, smooth) {
+    y = Math.max(0, Math.round(y));
+    if (lenis) {
+      // si un visor se acaba de cerrar, Lenis aún está detenido (su observador corre después): se reanuda aquí
+      if (!document.querySelector('dialog[open]')) lenis.start();
+      lenis.scrollTo(y, smooth ? { duration: 1.1 } : { immediate: true, force: true });
+    }
+    else window.scrollTo({ top: y, behavior: smooth && !reduce ? 'smooth' : 'instant' });
   }
+  // Los visores (CAD y proyectos) y el índice detienen el desplazamiento de la página
+  const index = document.getElementById('index');
+  if (lenis) {
+    ['cad', 'pv'].forEach(id => {
+      const d = document.getElementById(id);
+      if (d) new MutationObserver(() => (document.querySelector('dialog[open]') ? lenis.stop() : lenis.start())).observe(d, { attributes: true, attributeFilter: ['open'] });
+    });
+    if (index) index.addEventListener('toggle', e => (e.newState === 'open' ? lenis.stop() : lenis.start()));
+  }
+
+  // ---------- pestañas: cada sección es una vista propia, enlazada con el hash de la URL ----------
+  const pages = [...document.querySelectorAll('main > .page')];
+  // El router decide el scroll de cada vista; el del navegador regresaba a posiciones viejas al usar «atrás»
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const navLinks = [...document.querySelectorAll('.menu a, .index a, .top-cta')];
+  const menu = document.querySelector('.topbar .menu');
+  const NAME = 'Diego Eduardo Martínez Cruz';
+  const label = pg => I.t('page.' + pg.id).replace(/<[^>]+>/g, '');
+  const pageOf = id => { const el = id && document.getElementById(id); return el ? el.closest('main > .page') : null; };
+  let cur = null, lastHash = null;
+
+  // Píldora que se desliza dentro de la barra de pestañas hasta la sección actual
+  function placeInd(center) {
+    if (!menu) return;
+    const a = menu.querySelector('a[aria-current="page"]');
+    if (!a || !a.offsetWidth) { menu.style.setProperty('--io', '0'); return; }
+    const r = a.getBoundingClientRect(), m = menu.getBoundingClientRect();
+    const x = r.left - m.left - menu.clientLeft + menu.scrollLeft;
+    menu.style.setProperty('--ix', x.toFixed(1) + 'px');
+    menu.style.setProperty('--iw', r.width.toFixed(1) + 'px');
+    menu.style.setProperty('--io', '1');
+    if (center && menu.scrollWidth > menu.clientWidth + 2) menu.scrollTo({ left: x - (menu.clientWidth - r.width) / 2, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  // Bordes desvanecidos cuando la barra de pestañas tiene más contenido a los lados
+  function edges() {
+    if (!menu) return;
+    const max = menu.scrollWidth - menu.clientWidth;
+    menu.classList.toggle('fade-l', max > 2 && menu.scrollLeft > 4);
+    menu.classList.toggle('fade-r', max > 2 && menu.scrollLeft < max - 4);
+  }
+  if (menu) menu.addEventListener('scroll', edges, { passive: true });
+
+  function setTitle() { if (cur) document.title = cur.id === 'inicio' ? NAME : label(cur) + ' · ' + NAME; }
+  function markNav() {
+    navLinks.forEach(a => { if (a.getAttribute('href') === '#' + cur.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    placeInd(true); edges();
+  }
+  function focusHead(pg) {
+    const h = pg && pg.querySelector('h1, h2');
+    if (!h) return;
+    h.setAttribute('tabindex', '-1');
+    h.focus({ preventScroll: true });
+  }
+
+  // Muestra una pestaña; si trae un ancla interna (#planta, #cad-herds…) baja hasta ella
+  function show(page, opts = {}) {
+    const { inner = null, animate = false, smooth = false, focus = false } = opts;
+    if (page === cur) { scrollToY(inner ? yOf(inner) : 0, smooth); return; }
+    const from = cur;
+    const swap = () => {
+      pages.forEach(p => { p.hidden = p !== page; });
+      if (from && from.id === 'inicio') root.classList.add('hero-seen');
+      cur = page;
+      root.dataset.page = page.id;
+      markNav(); setTitle(); measureOffsets();
+      scrollToY(inner ? yOf(inner) : 0, false);
+      if (lenis) lenis.resize();
+      update();
+      dispatchEvent(new Event('scroll'));
+      document.dispatchEvent(new CustomEvent('pagechange', { detail: { id: page.id } }));
+      if (focus) focusHead(page);
+    };
+    if (!animate || !from || reduce) return swap();
+    if (document.startViewTransition) {
+      root.dataset.dir = pages.indexOf(page) < pages.indexOf(from) ? 'back' : 'fwd';
+      root.classList.add('vt-page');
+      document.startViewTransition(swap).finished.finally(() => root.classList.remove('vt-page'));
+    } else {
+      swap();
+      page.classList.remove('pg-in'); void page.offsetWidth; page.classList.add('pg-in');
+    }
+  }
+
+  function route(how) {
+    if (how !== 'click' && location.hash === lastHash) return;
+    const prev = lastHash || '';
+    lastHash = location.hash;
+    let id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    const P = window.projects;
+    // Un proyecto abierto en el visor tiene su propio enlace (#p-qubiko); detrás queda la pestaña donde vive
+    if (id.startsWith('p-') && P && P.has(id.slice(2))) {
+      if (!cur) show(pageOf(P.home(id.slice(2))) || pages[0]);
+      P.open(id.slice(2), { route: true });
+      return;
+    }
+    if (P) P.hide();
+    const page = pageOf(id) || pages[0];
+    const inner = id && id !== page.id ? document.getElementById(id) : null;
+    // al cerrar el visor con «atrás» la página se queda donde estaba
+    if (prev.startsWith('#p-') && how !== 'click' && page === cur && !inner) return;
+    show(page, { inner, animate: how !== 'init', smooth: how === 'click', focus: how === 'click' && !inner });
+  }
+  const go = (hash, state = null) => { if (hash !== location.hash) history.pushState(state, '', hash); route('click'); };
+  const setHash = (hash) => { history.replaceState(history.state, '', hash); lastHash = location.hash; };
+
   document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
     const hash = a.getAttribute('href');
-    if (hash.length < 2 || hash === '#main') return;
+    if (hash.length < 2) return;
     e.preventDefault();
     if (index && index.matches(':popover-open')) index.hidePopover();
-    goTo(hash);
+    if (hash === '#main') { focusHead(cur); return; }
+    go(hash);
   });
-  // El visor CAD detiene el desplazamiento de la página
-  const dlg = document.getElementById('cad');
-  if (dlg && lenis) new MutationObserver(() => (dlg.open ? lenis.stop() : lenis.start())).observe(dlg, { attributes: true, attributeFilter: ['open'] });
-  if (index && lenis) index.addEventListener('toggle', e => (e.newState === 'open' ? lenis.stop() : lenis.start()));
+  addEventListener('popstate', () => route('pop'));
+  addEventListener('hashchange', () => route('hash'));
 
-  // ---------- elementos que reaccionan al scroll ----------
-  const pages = [...document.querySelectorAll('[data-page]')];
-  const menuLinks = [...document.querySelectorAll('.menu a, .index a')];
-  const siN = document.getElementById('siN'), siT = document.getElementById('siT');
+  // ---------- paginador al final de cada pestaña: anterior y siguiente ----------
+  const pagers = pages.map((pg, i) => {
+    const w = document.createElement('div');
+    w.className = 'wrap pager-wrap';
+    w.innerHTML = '<nav class="pager"></nav>';
+    pg.appendChild(w);
+    return { nav: w.firstChild, i };
+  });
+  function fillPagers() {
+    const cell = (pg, dir) => !pg ? '<span class="pg-gap" aria-hidden="true"></span>' :
+      `<a class="pg-${dir}" href="#${pg.id}"><span class="pg-k">${dir === 'prev' ? '<svg aria-hidden="true"><use href="#i-left"/></svg>' + I.tr('Anterior') : I.tr('Siguiente') + '<svg aria-hidden="true"><use href="#i-right"/></svg>'}</span><b><i>${pg.dataset.page}</i>${label(pg)}</b></a>`;
+    pagers.forEach(({ nav, i }) => {
+      nav.setAttribute('aria-label', I.tr('Más secciones'));
+      nav.innerHTML = cell(pages[i - 1], 'prev') + cell(pages[i + 1], 'next');
+    });
+  }
+  fillPagers();
+
+  // ---------- elementos que reaccionan al scroll dentro de la pestaña ----------
   const progress = document.querySelector('.progress');
   const stacks = [...document.querySelectorAll('[data-stack]')].map(s => [...s.children]);
   const stackMQ = matchMedia('(min-width: 1000px) and (min-height: 760px)');
@@ -117,52 +250,12 @@
       el._off = off;
     });
   }
-  measureOffsets();
-
-  let current = -1;
-  function setSheet(i, force) {
-    if (i === current && !force) return;
-    current = i;
-    const sec = pages[i];
-    if (siN && siT) {
-      siN.textContent = sec.dataset.page; siT.textContent = I.t('page.' + sec.id).replace(/<[^>]+>/g, '');
-      [siN, siT].forEach(el => { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); });
-    }
-    menuLinks.forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + sec.id ? 'true' : 'false'));
-    placeInd();
-  }
-  // Píldora que se desliza dentro del menú hasta la sección actual
-  const menu = document.querySelector('.topbar .menu');
-  function placeInd() {
-    if (!menu) return;
-    const a = menu.querySelector('a[aria-current="true"]');
-    if (!a || !a.offsetWidth) { menu.style.setProperty('--io', '0'); return; }
-    const r = a.getBoundingClientRect(), m = menu.getBoundingClientRect();
-    menu.style.setProperty('--ix', (r.left - m.left - menu.clientLeft).toFixed(1) + 'px');
-    menu.style.setProperty('--iw', r.width.toFixed(1) + 'px');
-    menu.style.setProperty('--io', '1');
-  }
 
   function update() {
     const h = innerHeight;
-    // hoja actual
-    let cur = 0;
-    pages.forEach((sec, i) => { if (sec.getBoundingClientRect().top <= h * 0.42) cur = i; });
-    setSheet(cur);
-
-    // cambio de hoja: la sección que se va se encoge y se desvanece; la que llega sube
-    if (!reduce) pages.forEach(sec => {
-      const r = sec.getBoundingClientRect();
-      const out = easeOut(clamp01((h * 0.38 - r.bottom) / (h * 0.38)));
-      const inn = easeOut(clamp01((h - r.top) / (h * 0.3)));
-      if (out <= 0.001 && inn >= 0.999) { if (sec._t) { sec.style.transform = ''; sec.style.opacity = ''; sec._t = false; } return; }
-      sec._t = true;
-      sec.style.transform = `translate3d(0, ${((1 - inn) * 70 - out * 40).toFixed(1)}px, 0) scale(${(1 - out * 0.07).toFixed(4)})`;
-      sec.style.opacity = (1 - out * 0.75).toFixed(3);
-    });
-
-    // aparición de títulos, tarjetas y dibujos
+    // aparición de títulos, tarjetas y dibujos (solo en la pestaña visible)
     anims.forEach(el => {
+      if (cur && !cur.contains(el)) return;
       const r = el.getBoundingClientRect();
       let e;
       if (r.top > h + 60) e = 0;
@@ -175,7 +268,7 @@
     stacks.forEach(sheets => sheets.forEach((s, i) => {
       let p = 0;
       const next = sheets[i + 1];
-      if (stackMQ.matches && !reduce && next) {
+      if (stackMQ.matches && !reduce && next && (!cur || cur.contains(s))) {
         const r = s.getBoundingClientRect(), rn = next.getBoundingClientRect();
         p = clamp01((r.bottom - rn.top) / r.height);
       }
@@ -183,7 +276,7 @@
     }));
 
     // salida del inicio: la placa se inclina hacia el fondo cuando su borde inferior sube por la pantalla
-    if (heroPlate && !reduce) {
+    if (heroPlate && !reduce && (!cur || cur.id === 'inicio')) {
       const hp = clamp01((h * 0.75 - heroPlate.getBoundingClientRect().bottom) / (h * 0.75));
       if (Math.abs(hp - lastHp) > 0.001) { lastHp = hp; heroPlate.style.setProperty('--hp', hp.toFixed(3)); }
     }
@@ -194,10 +287,14 @@
   let ticking = false;
   const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; update(); }); } };
   addEventListener('scroll', request, { passive: true });
-  addEventListener('resize', () => { measureOffsets(); placeInd(); request(); });
-  document.addEventListener('langchange', () => { if (current >= 0) setSheet(current, true); measureOffsets(); request(); });
-  // las fuentes cambian el ancho de los enlaces: se vuelve a medir cuando terminan de cargar
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeInd);
+  addEventListener('resize', () => { measureOffsets(); placeInd(); edges(); request(); });
+  document.addEventListener('langchange', () => { fillPagers(); setTitle(); measureOffsets(); placeInd(); edges(); request(); });
+  // las fuentes cambian el ancho de las pestañas: se vuelve a medir cuando terminan de cargar
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { placeInd(true); edges(); });
+
+  window.site = { go, setHash, route, current: () => (cur ? cur.id : 'inicio'), scrollTo: (el, smooth = true) => scrollToY(yOf(el), smooth && !reduce) };
+  route('init');
+  measureOffsets();
   update();
 
   // ---------- contadores ----------
