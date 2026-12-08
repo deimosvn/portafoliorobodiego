@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Diego Eduardo Martínez Cruz</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Diego Eduardo Martínez Cruz: Ingeniero en Mecatronica, TSU en Robótica, fundador y CEO de Qubiko. Robótica industrial, electricidad industrial, automatización, AI Physics, computación cuántica, diseño CAD y startups desde Mexicali, Baja California.">
+<meta name="description" content="Diego Eduardo Martínez Cruz: fundador y CEO de Qubiko, startup de inteligencia artificial y robótica. Ingeniero en Mecatrónica y TSU en Robótica. Robótica industrial, electricidad industrial, automatización, AI Physics, computación cuántica, diseño CAD y startups desde Mexicali, Baja California.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Diego Eduardo Martínez Cruz">
 <meta property="og:title" content="Diego Eduardo Martínez Cruz · Robótica, automatización y startups">
@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/css/styles.css?v=13">
+<link rel="stylesheet" href="assets/css/styles.css?v=14">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -99,18 +99,23 @@
 <!-- 01 · INICIO -->
 <section class="hero page" id="inicio" data-page="01">
   <div class="wrap">
-    <article class="plate">
+    <article class="plate hero-plate">
+      <div class="hero-meta">
+        <p class="hero-status"><span class="live" aria-hidden="true"></span><span data-i18n="hero.status">Construyendo <b>Qubiko</b> · startup de IA y robótica</span></p>
+        <p class="hero-loc"><span>Mexicali, B.C.</span><span class="hero-coord" data-i18n="hero.coord">32.62° N · 115.45° O</span><time class="hero-clock" id="heroClock"></time></p>
+      </div>
       <div class="plate-top hero-top">
-        <div>
-          <h1 class="h1 hero-name"><span>Diego Eduardo</span> <span>Martínez Cruz</span></h1>
+        <div class="hero-id">
+          <h1 class="h1 hero-name"><span class="sr-only">Diego Eduardo Martínez Cruz</span><span class="hn-line" aria-hidden="true"><span class="hn-w"><span style="--i:0">D</span><span style="--i:1">i</span><span style="--i:2">e</span><span style="--i:3">g</span><span style="--i:4">o</span></span> <span class="hn-w"><span style="--i:5">E</span><span style="--i:6">d</span><span style="--i:7">u</span><span style="--i:8">a</span><span style="--i:9">r</span><span style="--i:10">d</span><span style="--i:11">o</span></span></span><span class="hn-line" aria-hidden="true"><span class="hn-w"><span style="--i:12">M</span><span style="--i:13">a</span><span style="--i:14">r</span><span style="--i:15">t</span><span style="--i:16">í</span><span style="--i:17">n</span><span style="--i:18">e</span><span style="--i:19">z</span></span> <span class="hn-w"><span style="--i:20">C</span><span style="--i:21">r</span><span style="--i:22">u</span><span style="--i:23">z</span></span></span></h1>
           <p class="name-alt" data-i18n="hero.namealt"></p>
+          <p class="hero-tag"><span class="ht-pre" data-i18n="hero.pre">Construyo</span> <span class="ht-rot" aria-hidden="true"><span id="heroRot">startups de IA</span></span><span class="ht-post" data-i18n="hero.post"></span><span class="sr-only" id="heroRotSr">startups de IA, robots que aprenden, hardware educativo, comunidad de founders</span></p>
         </div>
         <div class="hero-aside">
-          <p class="label" data-i18n="hero.role">Ingeniero en Mecatronica, TSU en Robótica · Fundador y CEO de Qubiko</p>
-          <p class="mono-p" data-i18n="hero.lede">Robótica industrial, IA y startups que hacen accesible la tecnología, desde Mexicali, Baja California.</p>
+          <p class="label" data-i18n="hero.role">Fundador y CEO de Qubiko · Ingeniero en Mecatrónica, TSU en Robótica</p>
+          <p class="mono-p" data-i18n="hero.lede">Emprendedor en inteligencia artificial y robótica. En Qubiko, la IA convierte una idea en un proyecto de robótica completo: diseño 3D, código y diagrama eléctrico.</p>
           <div class="hero-cta">
-            <a class="btn" href="#ingenieria"><span data-i18n="hero.cta1">Ver proyectos</span> <svg><use href="#i-down"/></svg></a>
-            <a class="btn ghost" href="#contacto" data-i18n="page.contacto">Contacto</a>
+            <a class="btn mag" href="#startups"><span data-i18n="hero.cta1">Ver startups</span> <svg><use href="#i-down"/></svg></a>
+            <a class="btn ghost mag" href="#contacto" data-i18n="page.contacto">Contacto</a>
           </div>
         </div>
       </div>
@@ -128,21 +133,159 @@
             <path class="fb-l" d="M466 224v34M446 258h40M450 258v26M482 258v26"/>
             <path class="fb-f" d="M436 300h60v52h-60z"/>
           </svg>
-          <canvas id="cell" role="img" aria-label="Línea de manufactura animada con cinco tipos de robot: brazo de seis ejes, robot delta, robot SCARA, robot móvil y dron" data-i18n-attr="aria-label:hero.canvas"></canvas>
+          <canvas id="cell" role="img" aria-label="Línea de manufactura animada con visión artificial y cinco tipos de robot: brazo de seis ejes, robot delta, robot SCARA, robot móvil y dron" data-i18n-attr="aria-label:hero.canvas"></canvas>
+          <canvas class="vision" id="vision" aria-hidden="true"></canvas>
           <div class="callouts" id="callouts" aria-hidden="true"></div>
           <div class="xh" aria-hidden="true"><i class="h"></i><i class="v"></i><span>X 0 · Y 0</span></div>
-          <p class="fig-label" data-i18n="hero.fig">Fig. 01 · Línea de manufactura · 5 tipos de robot</p>
-          <p class="hud hud-tr"><span class="led"></span><b>Auto</b> · <span data-i18n="hero.pieces">Piezas</span> <b id="hudCount">0000</b></p>
+          <i class="scan" aria-hidden="true"></i>
+          <p class="fig-label" data-i18n="hero.fig">Fig. 01 · Physical AI · Línea de manufactura con visión artificial</p>
+          <div class="hud hud-tr">
+            <p><span class="led"></span><b>Auto</b> · <span data-i18n="hero.pieces">Piezas</span> <b id="hudCount">0000</b></p>
+            <p><span class="led ai"></span><span data-i18n="hero.vision">Visión IA</span> · <b id="hudVis">00</b> <span data-i18n="hero.objs">objetos</span></p>
+          </div>
+          <p class="hud hud-key" aria-hidden="true"><span><i class="k-box"></i><span data-i18n="hero.k1">Detección</span></span><span><i class="k-plan"></i><span data-i18n="hero.k2">Trayectoria planeada</span></span><span><i class="k-trail"></i><span data-i18n="hero.k3">Estela</span></span></p>
+          <p class="hud hud-hint" aria-hidden="true"><span class="h-fine" data-i18n="hero.hint">Mueve el cursor · el dron te sigue</span><span class="h-touch" data-i18n="hero.hint2">Toca para guiar al dron</span></p>
           <p class="hud hud-legend" aria-hidden="true" data-i18n="hero.legend"><b>1</b> 6 ejes · <b>2</b> Delta · <b>3</b> SCARA · <b>4</b> AMR · <b>5</b> Dron</p>
         </div>
       </div>
     </article>
+
+    <h2 class="sub-title hero-now" data-anim data-i18n="hb.label">Ahora construyendo</h2>
+    <div class="hero-bento rail">
+      <article class="hb hb-q" data-anim>
+        <div class="hb-head">
+          <p class="crumbs" data-i18n="q.crumbs">EdTech <span>&gt;</span> <b>IA + hardware</b></p>
+          <p class="hb-live"><span class="live" aria-hidden="true"></span><span data-i18n="hb.live">En operación</span></p>
+        </div>
+        <div class="hb-intro">
+          <h3 class="hb-title">Qubiko</h3>
+          <p class="role" data-i18n="q.role"><b>Fundador y CEO</b> · 2026 – hoy</p>
+          <p class="hb-p" data-i18n="hb.q.p">Plataforma con IA y hardware propio, Qubiko Core y DowelBot, para crear cualquier proyecto STEM.</p>
+        </div>
+        <div class="q-demo" aria-hidden="true">
+          <div class="qd-top"><span data-i18n="hb.q.in">Describe tu idea</span><span class="qd-ai">Qubiko AI</span></div>
+          <p class="qd-prompt"><span class="qd-gt">›</span><span id="qdText">Un robot que riegue mis plantas</span><i class="qd-caret"></i></p>
+          <div class="qd-main">
+            <ol class="qd-steps">
+              <li class="done"><span class="qd-n">01</span><span class="qd-t" data-i18n="hb.s1">Diseño 3D</span><i class="qd-bar"></i></li>
+              <li class="done"><span class="qd-n">02</span><span class="qd-t" data-i18n="hb.s2">Código</span><i class="qd-bar"></i></li>
+              <li class="done"><span class="qd-n">03</span><span class="qd-t" data-i18n="hb.s3">Diagrama eléctrico</span><i class="qd-bar"></i></li>
+              <li class="done"><span class="qd-n">04</span><span class="qd-t" data-i18n="hb.s4">Ruta de pasos</span><i class="qd-bar"></i></li>
+            </ol>
+            <svg class="qd-fig" viewBox="0 0 160 120">
+              <g class="qd-art on">
+                <path pathLength="1" style="--d:0" d="M8 108h144"/>
+                <rect pathLength="1" style="--d:1" x="20" y="70" width="62" height="24" rx="4"/>
+                <circle pathLength="1" style="--d:2" cx="34" cy="96" r="9"/><circle pathLength="1" style="--d:2" cx="68" cy="96" r="9"/>
+                <rect pathLength="1" style="--d:3" x="28" y="44" width="28" height="26" rx="3"/>
+                <path pathLength="1" style="--d:3" d="M34 54h16M34 60h10"/>
+                <path pathLength="1" style="--d:4" d="M56 52h20l18 14"/>
+                <circle pathLength="1" style="--d:4" cx="76" cy="52" r="3"/>
+                <path pathLength="1" style="--d:5" d="M99 72v5M104 80v5M97 83v4"/>
+                <path pathLength="1" style="--d:6" d="M104 108l5-18h26l5 18z"/>
+                <path pathLength="1" style="--d:7" d="M122 90V66M122 78c-8-1-13-7-13-13 7 0 12 5 13 11M122 72c7-1 12-7 12-13-7 0-12 5-12 11"/>
+              </g>
+              <g class="qd-art">
+                <path pathLength="1" style="--d:0" d="M8 108h144"/>
+                <rect pathLength="1" style="--d:1" x="18" y="94" width="34" height="14" rx="2"/>
+                <path pathLength="1" style="--d:2" d="M35 94V80"/><circle pathLength="1" style="--d:2" cx="35" cy="76" r="6"/>
+                <path pathLength="1" style="--d:3" d="M39 72l26-24"/><circle pathLength="1" style="--d:3" cx="68" cy="45" r="6"/>
+                <path pathLength="1" style="--d:4" d="M73 47l26 12"/><circle pathLength="1" style="--d:4" cx="101" cy="60" r="4"/>
+                <path pathLength="1" style="--d:5" d="M101 64v6M95 70h12M96 70v8M106 70v8"/>
+                <rect pathLength="1" style="--d:5" x="96" y="80" width="10" height="10" class="fill"/>
+                <path pathLength="1" style="--d:6" d="M112 108V92h18v16M134 108V92h18v16"/>
+                <rect pathLength="1" style="--d:7" x="116" y="97" width="10" height="10" class="fill"/>
+                <rect pathLength="1" style="--d:7" x="138" y="97" width="10" height="10"/>
+              </g>
+              <g class="qd-art">
+                <path pathLength="1" style="--d:0" class="track" d="M6 98C30 98 30 60 58 60S92 92 116 84 140 40 156 30"/>
+                <rect pathLength="1" style="--d:1" x="52" y="36" width="44" height="30" rx="8"/>
+                <rect pathLength="1" style="--d:2" x="46" y="34" width="8" height="13" rx="2"/><rect pathLength="1" style="--d:2" x="94" y="34" width="8" height="13" rx="2"/>
+                <rect pathLength="1" style="--d:2" x="46" y="55" width="8" height="13" rx="2"/><rect pathLength="1" style="--d:2" x="94" y="55" width="8" height="13" rx="2"/>
+                <path pathLength="1" style="--d:3" d="M60 30h28"/>
+                <circle pathLength="1" style="--d:4" cx="64" cy="26" r="2.5"/><circle pathLength="1" style="--d:4" cx="74" cy="26" r="2.5"/><circle pathLength="1" style="--d:4" cx="84" cy="26" r="2.5"/>
+                <rect pathLength="1" style="--d:5" x="64" y="44" width="20" height="14" rx="2"/>
+                <path pathLength="1" style="--d:6" d="M74 16V6M70 10l4-4 4 4"/>
+              </g>
+            </svg>
+          </div>
+          <p class="qd-status"><span class="qd-dot"></span><span id="qdStatus">Proyecto listo</span></p>
+        </div>
+        <div class="hb-foot">
+          <span class="hb-award"><svg><use href="#i-star"/></svg><span data-i18n="q.st">1.<sup>er</sup> lugar nacional Bécalos × POSiBLE 2026</span></span>
+          <span>NVIDIA Inception</span>
+          <a href="https://qubiko.com.mx" target="_blank" rel="noopener">qubiko.com.mx ↗</a>
+        </div>
+      </article>
+
+      <a class="hb hb-h hb-ai" href="#ingenieria" data-anim>
+        <div class="hb-fig" aria-hidden="true">
+          <svg class="nn" viewBox="0 0 240 132">
+            <g class="nn-e"><path d="M24 34 74 18M24 34 74 50M24 34 74 82M24 34 74 114M24 66 74 18M24 66 74 50M24 66 74 82M24 66 74 114M24 98 74 18M24 98 74 50M24 98 74 82M24 98 74 114M74 18 124 46M74 50 124 46M74 82 124 46M74 114 124 46M74 18 124 86M74 50 124 86M74 82 124 86M74 114 124 86"/></g>
+            <g class="nn-p">
+              <path style="--d:0s" d="M24 34 74 50"/><path style="--d:.4s" d="M24 66 74 18"/><path style="--d:.8s" d="M24 98 74 82"/><path style="--d:1.2s" d="M24 66 74 114"/><path style="--d:1.6s" d="M24 34 74 82"/><path style="--d:2s" d="M24 98 74 50"/>
+              <path style="--d:.6s" d="M74 50 124 46"/><path style="--d:1s" d="M74 18 124 86"/><path style="--d:1.4s" d="M74 82 124 46"/><path style="--d:1.8s" d="M74 114 124 86"/><path style="--d:2.2s" d="M74 50 124 86"/>
+            </g>
+            <g class="nn-n">
+              <circle cx="24" cy="34" r="6" style="--d:0s"/><circle cx="24" cy="66" r="6" style="--d:.4s"/><circle cx="24" cy="98" r="6" style="--d:.8s"/>
+              <circle cx="74" cy="18" r="6" style="--d:.9s"/><circle cx="74" cy="50" r="6" style="--d:.5s"/><circle cx="74" cy="82" r="6" style="--d:1.3s"/><circle cx="74" cy="114" r="6" style="--d:1.7s"/>
+              <circle cx="124" cy="46" r="7" style="--d:1.2s"/><circle cx="124" cy="86" r="7" style="--d:1.6s"/>
+            </g>
+            <path class="nn-ax" d="M150 14V114H232"/>
+            <path class="nn-g" d="M150 39H232M150 64H232M150 89H232"/>
+            <path class="nn-c" id="nnCurve" pathLength="1" d="M152 108C164 106 166 92 174 84S186 72 192 58 204 34 214 30 226 26 232 24"/>
+            <circle class="nn-dot" r="3.5"><animateMotion dur="4.8s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.62;1" calcMode="linear"><mpath href="#nnCurve"/></animateMotion></circle>
+            <text class="nn-t" x="154" y="126">gen →</text><text class="nn-t" x="196" y="12">R ↑</text>
+          </svg>
+        </div>
+        <div class="hb-text">
+          <p class="crumbs" data-i18n="hb.ai.crumbs">IA <span>&gt;</span> <b>Physical AI</b></p>
+          <h3 class="hb-title sm" data-i18n="hb.ai.h">Robots que aprenden</h3>
+          <p class="hb-p" data-i18n="hb.ai.p">Entreno robots en simulación física antes de llevarlos al mundo real.</p>
+          <ul class="tags"><li>PyTorch</li><li>YOLO</li><li>LLM</li><li>Sim-to-real</li></ul>
+          <span class="hb-more"><span data-i18n="hb.ai.cta">Ver demo en vivo</span> <svg><use href="#i-arrow"/></svg></span>
+        </div>
+      </a>
+
+      <a class="hb hb-h hb-c" href="https://www.clubcrai.com" target="_blank" rel="noopener" data-anim>
+        <div class="hb-fig" aria-hidden="true">
+          <svg class="net" viewBox="0 0 240 132">
+            <g class="net-e"><path d="M34 36 84 70M84 70 128 30M128 30 178 48M178 48 210 98M84 70 112 106M112 106 160 92M160 92 178 48M34 36 46 100M46 100 112 106M128 30 160 92"/></g>
+            <g class="net-m"><path pathLength="1" style="--d:0s" d="M34 36 128 30"/><path pathLength="1" style="--d:2s" d="M46 100 160 92"/><path pathLength="1" style="--d:4s" d="M84 70 210 98"/></g>
+            <g class="net-n">
+              <g style="--d:0s"><circle class="nb" cx="34" cy="36" r="10"/><circle class="nh" cx="34" cy="32.5" r="2.6"/><path d="M29 41a5 5 0 0 1 10 0"/></g>
+              <g style="--d:4s"><circle class="nb" cx="84" cy="70" r="10"/><circle class="nh" cx="84" cy="66.5" r="2.6"/><path d="M79 75a5 5 0 0 1 10 0"/></g>
+              <g style="--d:0s"><circle class="nb" cx="128" cy="30" r="10"/><circle class="nh" cx="128" cy="26.5" r="2.6"/><path d="M123 35a5 5 0 0 1 10 0"/></g>
+              <g><circle class="nb" cx="178" cy="48" r="10"/><circle class="nh" cx="178" cy="44.5" r="2.6"/><path d="M173 53a5 5 0 0 1 10 0"/></g>
+              <g style="--d:4s"><circle class="nb" cx="210" cy="98" r="10"/><circle class="nh" cx="210" cy="94.5" r="2.6"/><path d="M205 103a5 5 0 0 1 10 0"/></g>
+              <g style="--d:2s"><circle class="nb" cx="46" cy="100" r="10"/><circle class="nh" cx="46" cy="96.5" r="2.6"/><path d="M41 105a5 5 0 0 1 10 0"/></g>
+              <g><circle class="nb" cx="112" cy="106" r="10"/><circle class="nh" cx="112" cy="102.5" r="2.6"/><path d="M107 111a5 5 0 0 1 10 0"/></g>
+              <g style="--d:2s"><circle class="nb" cx="160" cy="92" r="10"/><circle class="nh" cx="160" cy="88.5" r="2.6"/><path d="M155 97a5 5 0 0 1 10 0"/></g>
+            </g>
+            <g class="net-tag"><g style="--d:0s"><rect x="62" y="14" width="40" height="13" rx="6.5"/><text x="82" y="23.5">match</text></g><g style="--d:2s"><rect x="84" y="114" width="40" height="13" rx="6.5"/><text x="104" y="123.5">match</text></g><g style="--d:4s"><rect x="132" y="66" width="40" height="13" rx="6.5"/><text x="152" y="75.5">match</text></g></g>
+          </svg>
+        </div>
+        <div class="hb-text">
+          <p class="crumbs" data-i18n="c.crumbs">Comunidad <span>&gt;</span> <b>Mexicali · 686</b></p>
+          <h3 class="hb-title sm">CRAI Club</h3>
+          <p class="hb-p" data-i18n="hb.c.p">El club de founders, makers y creadores de Mexicali. Build Night cada jueves.</p>
+          <p class="role" data-i18n="hb.c.role"><b>Fundador y capitán</b> · Collab Match</p>
+          <span class="hb-more"><span>clubcrai.com</span> <svg><use href="#i-arrow"/></svg></span>
+        </div>
+      </a>
+    </div>
 
     <div class="metrics">
       <div class="metric" data-anim><p class="num" data-count="2000" data-prefix="+">+2,000</p><p data-i18n="m.1">estudiantes formados en robótica</p></div>
       <div class="metric" data-anim><p class="num" data-i18n="m.2n">1.<sup>er</sup></p><p data-i18n="m.2">lugar nacional Bécalos × POSiBLE 2026</p></div>
       <div class="metric" data-anim><p class="num" data-count="10">10</p><p data-i18n="m.3">hackatones, con NASA Space Apps y Talent Land</p></div>
       <div class="metric" data-anim><p class="num" data-count="100" data-prefix="Top ">Top 100</p><p data-i18n="m.4">startups del futuro del trabajo y la educación en Latinoamérica</p></div>
+    </div>
+  </div>
+  <div class="marquee">
+    <div class="mq-track">
+      <ul class="mq-list" aria-label="Programas, certificaciones y competencias" data-i18n-attr="aria-label:hero.mq"><li>NVIDIA Inception</li><li>Bécalos × POSiBLE 2026</li><li>CREO MX 2026</li><li>MIT Professional Education</li><li>IBM Quantum</li><li>FANUC Academy</li><li>NASA Space Apps</li><li>Talent Land</li><li>Talent Venture Network</li></ul>
+      <ul class="mq-list" aria-hidden="true"><li>NVIDIA Inception</li><li>Bécalos × POSiBLE 2026</li><li>CREO MX 2026</li><li>MIT Professional Education</li><li>IBM Quantum</li><li>FANUC Academy</li><li>NASA Space Apps</li><li>Talent Land</li><li>Talent Venture Network</li></ul>
     </div>
   </div>
 </section>
@@ -827,8 +970,9 @@
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="assets/js/i18n.js?v=13"></script>
-<script src="assets/js/main.js?v=13"></script>
-<script src="assets/js/blueprint.js?v=13"></script>
-<script src="assets/js/physics.js?v=13"></script>
+<script src="assets/js/i18n.js?v=14"></script>
+<script src="assets/js/main.js?v=14"></script>
+<script src="assets/js/hero.js?v=14"></script>
+<script src="assets/js/blueprint.js?v=14"></script>
+<script src="assets/js/physics.js?v=14"></script>
 </html>

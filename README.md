@@ -7,8 +7,10 @@ Ingeniería mecatrónica, robótica y startups. Sitio estático en estilo de pla
 ```
 index.html              Página completa
 assets/css/styles.css   Estilos (tema claro y oscuro)
+assets/js/i18n.js       Idiomas (español, inglés, japonés y chino) y cambio de idioma
 assets/js/main.js       Tema, menú, láminas apiladas, contadores
-assets/js/blueprint.js  Celda robótica del inicio, modelos CAD y visor CAD (Three.js r128)
+assets/js/hero.js       Motion design del inicio: nombre cinético, frase rotativa, demo de Qubiko, reloj
+assets/js/blueprint.js  Celda robótica del inicio con capa de visión artificial, modelos CAD y visor CAD (Three.js r128)
 assets/js/physics.js    Demo de AI Physics: robot autobalanceado que aprende con CEM
 ```
 

@@ -156,6 +156,9 @@
     if (!renderer) return;
     const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
     const lift = (v, h) => V(v.x, v.y + h, v.z);
+    // Color de la capa de IA (detecciones, trayectorias y sensores)
+    const AI = new T.Color(tok('--ai') || '#86f0cf');
+    const AI_CSS = '#' + AI.getHexString();
 
     const scene = new T.Scene();
     const cam = new T.OrthographicCamera(-1, 1, 1, -1, -60, 60);
@@ -232,7 +235,7 @@
     const cubeGeo = B(CUBE, CUBE, CUBE), discGeo = C(0.11, 0.11, 0.07, 16);
     const looks = [[MAT.fillWhite, MAT.lineBlue], [MAT.fillLight, MAT.line], [MAT.fill, MAT.line]];
     const PATTERN = ['cube', 'disc', null, 'disc'];
-    let simT = 0, spawnClock = 0, pat = 0, nCube = 0, nDisc = 0, placed = 0;
+    let simT = 0, spawnClock = 0, pat = 0, nCube = 0, nDisc = 0, placed = 0, itemId = 0;
     function spawn() {
       const kind = PATTERN[pat++ % PATTERN.length];
       if (!kind) return;
@@ -240,7 +243,9 @@
       if (kind === 'cube') { const [f, l] = looks[nCube++ % 3]; m = part(cubeGeo, X0 - 0.1, BELT_Y + CUBE / 2, BELT_Z, f, l); }
       else m = part(discGeo, X0 - 0.1, BELT_Y + 0.035, BELT_Z + (nDisc++ % 2 ? 0.12 : -0.12), MAT.fillWhite, MAT.lineBlue);
       scene.add(m);
-      items.push({ m, kind, state: 'belt', claimed: false });
+      itemId++;
+      // conf: confianza de la detección que muestra la capa de visión
+      items.push({ m, kind, state: 'belt', claimed: false, id: itemId, conf: 0.88 + ((itemId * 37) % 11) / 100, seen: null });
     }
     function placeOn(r) {
       const c = r.held; if (!c) return;
@@ -279,8 +284,45 @@
       };
       return a;
     })();
+    // Trayectoria planeada: línea discontinua que se dibuja al decidir el agarre y se consume mientras el brazo avanza
+    const PSEG = 18, PLAN_MAX = 9 * PSEG + 1;
+    const planPos = new Float32Array(PLAN_MAX * 3), planDist = new Float32Array(PLAN_MAX), planLD = new Float32Array(PLAN_MAX);
+    const planGeo = new T.BufferGeometry();
+    planGeo.setAttribute('position', new T.BufferAttribute(planPos, 3));
+    planGeo.setAttribute('lineDistance', new T.BufferAttribute(planLD, 1));
+    planGeo.setDrawRange(0, 0);
+    const planLine = new T.Line(planGeo, new T.LineDashedMaterial({ color: AI, dashSize: 0.07, gapSize: 0.06, transparent: true, depthWrite: false }));
+    planLine.frustumCulled = false;
+    scene.add(planLine);
+    const plan = { n: 0, t0: 0 };
+    function makePlan(c) {
+      const p = c.m.position, sl = arm.slots[arm.slot];
+      const at = t => V(p.x + SPEED * t, p.y, p.z);
+      // Mismos puntos de paso que la secuencia del brazo (un tramo por paso)
+      const w = [arm.cur.clone(), lift(at(1.05), 0.36), at(1.55), at(1.85), lift(at(1.85), 0.45), lift(sl, 0.42), sl.clone(), sl.clone(), lift(sl, 0.4), arm.home.clone()];
+      const q = V(), prev = V();
+      let n = 0, dist = 0;
+      for (let s = 0; s < w.length - 1; s++) for (let j = s ? 1 : 0; j <= PSEG; j++) {
+        arm.lerp(w[s], w[s + 1], j / PSEG, q);
+        if (n) dist += q.distanceTo(prev);
+        prev.copy(q);
+        planPos[n * 3] = q.x; planPos[n * 3 + 1] = q.y; planPos[n * 3 + 2] = q.z;
+        planDist[n++] = dist;
+      }
+      plan.n = n; plan.t0 = simT;
+      planGeo.attributes.position.needsUpdate = true;
+    }
+    function updatePlan() {
+      if (!plan.n) return;
+      const from = arm.seq ? Math.floor((arm.i + ease(Math.min(1, arm.t / arm.seq[arm.i].d))) * PSEG) : plan.n;
+      const to = Math.ceil(plan.n * (reduce ? 1 : easeOut(clamp01((simT - plan.t0) / 0.6))));
+      planGeo.setDrawRange(from, Math.max(0, to - from));
+      for (let i = 0; i < plan.n; i++) planLD[i] = planDist[i] - simT * 0.3;
+      planGeo.attributes.lineDistance.needsUpdate = true;
+    }
     function armBegin(c) {
       c.claimed = true;
+      makePlan(c);
       const pos = () => c.m.position;
       arm.seq = [
         { d: 1.05, g: 0, track: () => lift(pos(), 0.36) },
@@ -428,7 +470,15 @@
       [-1, 1].forEach(sx => [-1, 1].forEach(sz => g.add(alongZ(part(C(0.07, 0.07, 0.05, 12), sx * 0.27, 0.07, sz * 0.29)))));
       g.add(part(C(0.07, 0.07, 0.08, 12), 0.3, 0.3, 0));
       g.add(part(B(0.46, 0.28, 0.4), -0.08, 0.4, 0, MAT.fillLight));
-      const scan = lines([0, 0, 0, 0.75, 0, 0], MAT.mid); scan.position.set(0.3, 0.3, 0); g.add(scan);
+      // Lidar: abanico translúcido que barre 360° (más brillante en el borde de avance) y anillo de alcance
+      const sweep = new T.Group(); sweep.position.set(0.3, 0.3, 0); g.add(sweep);
+      const fanGeo = new T.CircleGeometry(0.95, 20, -0.45, 0.9), nf = fanGeo.attributes.position.count;
+      const fanCol = new Float32Array(nf * 4);
+      for (let i = 0; i < nf; i++) fanCol.set([1, 1, 1, i ? ((i - 1) / (nf - 2)) * 0.26 : 0.18], i * 4);
+      fanGeo.setAttribute('color', new T.BufferAttribute(fanCol, 4));
+      const fan = new T.Mesh(fanGeo, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, side: T.DoubleSide, depthWrite: false }));
+      fan.rotation.x = -Math.PI / 2;
+      sweep.add(fan, lines([0, 0, 0, 0.95 * Math.cos(0.45), 0, -0.95 * Math.sin(0.45)], MAT.mid), ring(0.95, 0, MAT.faint, 40));
       const XA = -3.1, XB = 3.1, ZA = -1.95, ZB = -2.55, R = (ZA - ZB) / 2, ZC = (ZA + ZB) / 2;
       const Ls = XB - XA, Lc = Math.PI * R, total = 2 * Ls + 2 * Lc;
       function at(s, out) {
@@ -447,7 +497,7 @@
         at(o.s, o.p); at(o.s + 0.05, o.q);
         g.position.copy(o.p);
         g.rotation.y = Math.atan2(-(o.q.z - o.p.z), o.q.x - o.p.x);
-        scan.rotation.y += dt * 6;
+        sweep.rotation.y += dt * 3.2;
         o.label.set(o.p.x, 0.75, o.p.z);
       };
       o.update(0);
@@ -455,7 +505,7 @@
       return o;
     })();
 
-    // ---------- 5 · dron de inventario ----------
+    // ---------- 5 · dron de inventario: patrulla solo o sigue al cursor ----------
     const drone = (() => {
       const g = new T.Group(); scene.add(g);
       g.add(part(B(0.26, 0.08, 0.26)));
@@ -468,13 +518,26 @@
         const bl = lines([-0.1, 0, 0, 0.1, 0, 0]); bl.position.set(x, 0.05, z); g.add(bl); blades.push(bl);
       });
       g.add(part(B(0.08, 0.07, 0.08), 0, -0.08, 0));
-      const o = { g, t: 0, label: V() };
+      // follow: el cursor lo guía; fb mezcla suavemente la ruta de patrulla con el punto del cursor
+      const o = { g, t: 0, label: V(), aim: V(), follow: false, fb: 0, pos: V(0.6, 2.2, -0.8), goal: V(), vx: 0, vz: 0 };
       o.update = (dt) => {
         o.t += dt;
         const t = o.t * 0.32;
-        g.position.set(0.6 + Math.sin(t) * 1.5, 2.2 + Math.sin(o.t * 1.9) * 0.05, -0.8 + Math.sin(t * 2) * 0.45);
+        o.goal.set(0.6 + Math.sin(t) * 1.5, 2.2, -0.8 + Math.sin(t * 2) * 0.45);
+        o.fb += ((o.follow ? 1 : 0) - o.fb) * (1 - Math.exp(-dt * 2.4));
+        if (o.fb > 0.001) o.goal.lerp(o.aim, o.fb);
+        const x0 = o.pos.x, z0 = o.pos.z;
+        o.pos.lerp(o.goal, 1 - Math.exp(-dt * 4.5));
+        if (dt > 0) {
+          const k = Math.min(1, dt * 8);
+          o.vx += ((o.pos.x - x0) / dt - o.vx) * k;
+          o.vz += ((o.pos.z - z0) / dt - o.vz) * k;
+        }
+        g.position.set(o.pos.x, o.pos.y + Math.sin(o.t * 1.9) * 0.05, o.pos.z);
+        // se inclina hacia donde avanza
         g.rotation.y = Math.sin(t) * 0.6;
-        g.rotation.z = -Math.cos(t) * 0.12;
+        g.rotation.x = clamp(o.vz * 0.25, -0.32, 0.32);
+        g.rotation.z = clamp(-o.vx * 0.25, -0.32, 0.32);
         blades.forEach((b, i) => { b.rotation.y += dt * (i % 2 ? 30 : -30); });
         o.label.set(g.position.x, g.position.y + 0.25, g.position.z);
       };
@@ -482,6 +545,49 @@
       queue(g, [0, 1.5, 0], 1.0);
       return o;
     })();
+
+    // Cono de escaneo del dron hacia el piso, con su huella
+    const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    const conePos = new Float32Array(16 * 3);
+    const coneGeo = new T.BufferGeometry();
+    coneGeo.setAttribute('position', new T.BufferAttribute(conePos, 3));
+    const cone = new T.LineSegments(coneGeo, new T.LineBasicMaterial({ color: AI, transparent: true, opacity: 0.5, depthWrite: false }));
+    cone.frustumCulled = false;
+    const spot = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: AI, transparent: true, opacity: 0.14, depthWrite: false, side: T.DoubleSide }));
+    spot.rotation.x = -Math.PI / 2;
+    scene.add(cone, spot);
+    function updateCone() {
+      const p = drone.g.position, s = 0.22 + Math.sin(drone.t * 2.2) * 0.03, top = p.y - 0.1, fy = 0.012;
+      let k = 0;
+      const put = (x, y, z) => { conePos[k++] = x; conePos[k++] = y; conePos[k++] = z; };
+      CORNERS.forEach(([a, b], i) => {
+        const [c, d] = CORNERS[(i + 1) % 4];
+        put(p.x, top, p.z); put(p.x + a * s, fy, p.z + b * s);
+        put(p.x + a * s, fy, p.z + b * s); put(p.x + c * s, fy, p.z + d * s);
+      });
+      coneGeo.attributes.position.needsUpdate = true;
+      spot.position.set(p.x, fy, p.z);
+      spot.scale.set(2 * s, 2 * s, 1);
+    }
+
+    // Estelas: las últimas posiciones de cada herramienta (se dibujan en la capa 2D, ver drawVision)
+    const TRAIL_N = 34, trails = [];
+    function makeTrail(get) {
+      const pos = new Float32Array(TRAIL_N * 3);
+      trails.push({ pos, get, reset() { const p = get(); for (let i = 0; i < TRAIL_N; i++) pos.set([p.x, p.y, p.z], i * 3); } });
+    }
+    [() => arm.cur, () => delta.cur, () => scara.cur, () => drone.g.position].forEach(makeTrail);
+    let trailClock = 0;
+    function updateTrails(dt) {
+      trailClock += dt;
+      const push = trailClock >= 1 / 24;
+      if (push) trailClock = Math.min(trailClock - 1 / 24, 1 / 24);
+      trails.forEach(o => {
+        const p = o.get();
+        if (push) o.pos.copyWithin(3, 0, (TRAIL_N - 1) * 3);
+        o.pos[0] = p.x; o.pos[1] = p.y; o.pos[2] = p.z;
+      });
+    }
 
     function step(dt) {
       simT += dt;
@@ -505,21 +611,24 @@
       run(scara, dt); scara.solve();
       clearStack(arm); clearStack(delta);
       amr.update(dt); drone.update(dt);
+      updateCone(); updatePlan(); updateTrails(dt);
     }
 
-    // Arranca con la línea ya en marcha
+    // Arranca con la línea ya en marcha (con movimiento reducido, las estelas quedan como una foto de larga exposición)
     for (let i = 0; i < 26 * 30; i++) step(1 / 30);
     updateSlats();
     intro.forEach(it => it.p0.copy(it.obj.position));
+    if (!reduce) trails.forEach(o => o.reset());
 
-    // Ensamble de entrada
+    // Ensamble de entrada: arranca un instante después para coincidir con el encendido del panel
     const INTRO = intro.reduce((m, it) => Math.max(m, it.delay), 0) + 0.9;
-    let introT = reduce ? INTRO : 0;
+    let introT = reduce ? INTRO : -0.35;
     const callWrap = document.getElementById('callouts');
     function applyIntro() {
       const show = introT >= INTRO - 0.45;
       items.forEach(c => { c.m.visible = show; });
       [arm, delta].forEach(r => r.stack.forEach(c => { c.m.visible = show; }));
+      planLine.visible = cone.visible = spot.visible = show;
       if (callWrap) callWrap.style.opacity = show ? '1' : '0';
       intro.forEach(it => {
         const k = easeOut(clamp01((introT - it.delay) / 0.9));
@@ -543,7 +652,6 @@
     });
     const labelCalls = () => calls.forEach(c => { c.el.innerHTML = `<i>${c.n}</i><span>${tr(c.t)}</span>`; });
     labelCalls();
-    document.addEventListener('langchange', labelCalls);
     const pv = V();
     let cw = 1, ch = 1;
     function placeCalls() {
@@ -553,8 +661,96 @@
       });
     }
 
-    // Cámara isométrica con paralaje suave
+    // Visión artificial: cada pieza en la banda recibe una caja de detección con clase y confianza.
+    // Las piezas que un robot ya eligió llevan un rombo y trazo grueso.
+    const vis = document.getElementById('vision');
+    const vctx = vis && vis.getContext('2d');
+    const HALF = { cube: [CUBE / 2, CUBE / 2, CUBE / 2], disc: [0.11, 0.035, 0.11] };
+    let NAMES = {}, FONT = '', visCount = 0;
+    const relabelVision = () => { NAMES = { cube: tr('cubo'), disc: tr('disco') }; FONT = '600 9.5px ' + (tok('--f-mono') || 'monospace'); };
+    relabelVision();
+    const vp = V(), tsx = new Float32Array(TRAIL_N), tsy = new Float32Array(TRAIL_N);
+    function drawVision() {
+      if (!vctx) return;
+      vctx.clearRect(0, 0, cw, ch);
+      visCount = 0;
+      if (introT < INTRO - 0.45) return;
+      // estelas: trazo que se adelgaza y se desvanece hacia la cola
+      vctx.lineCap = 'round';
+      trails.forEach(o => {
+        for (let i = 0; i < TRAIL_N; i++) {
+          vp.set(o.pos[i * 3], o.pos[i * 3 + 1], o.pos[i * 3 + 2]).project(cam);
+          tsx[i] = ((vp.x + 1) / 2) * cw; tsy[i] = ((1 - vp.y) / 2) * ch;
+        }
+        for (let i = 0; i < TRAIL_N - 1; i++) {
+          if (Math.abs(tsx[i] - tsx[i + 1]) + Math.abs(tsy[i] - tsy[i + 1]) < 0.4) continue;
+          const f = 1 - i / (TRAIL_N - 1);
+          vctx.strokeStyle = `rgba(255,255,255,${(Math.pow(f, 1.4) * 0.85).toFixed(3)})`;
+          vctx.lineWidth = 0.6 + 2 * f;
+          vctx.beginPath(); vctx.moveTo(tsx[i], tsy[i]); vctx.lineTo(tsx[i + 1], tsy[i + 1]); vctx.stroke();
+        }
+      });
+      vctx.lineCap = 'butt';
+      const labels = cw >= 520, taken = [];
+      vctx.font = FONT;
+      vctx.textBaseline = 'middle';
+      for (const it of items) {
+        const p = it.m.position;
+        if (p.x < X0 + 0.55 || p.x > X1 - 0.15) continue;
+        const [hx, hy, hz] = HALF[it.kind];
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (let i = 0; i < 8; i++) {
+          vp.set(p.x + (i & 1 ? hx : -hx), p.y + (i & 2 ? hy : -hy), p.z + (i & 4 ? hz : -hz)).project(cam);
+          const sx = ((vp.x + 1) / 2) * cw, sy = ((1 - vp.y) / 2) * ch;
+          x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+        }
+        if (it.seen == null) it.seen = simT;
+        visCount++;
+        // la caja se cierra sobre la pieza al detectarla
+        const k = reduce ? 1 : easeOut(clamp01((simT - it.seen) / 0.45));
+        const gap = 3 + (1 - k) * 16;
+        const bx = Math.round(x0 - gap) + 0.5, by = Math.round(y0 - gap) + 0.5;
+        const bw = Math.round(x1 - x0 + gap * 2), bh = Math.round(y1 - y0 + gap * 2);
+        const L = Math.max(4, Math.min(9, bw * 0.3, bh * 0.3));
+        vctx.globalAlpha = k;
+        vctx.fillStyle = 'rgba(134,240,207,.08)';
+        vctx.fillRect(bx, by, bw, bh);
+        vctx.strokeStyle = AI_CSS;
+        vctx.lineWidth = it.claimed ? 2 : 1.25;
+        vctx.beginPath();
+        vctx.moveTo(bx, by + L); vctx.lineTo(bx, by); vctx.lineTo(bx + L, by);
+        vctx.moveTo(bx + bw - L, by); vctx.lineTo(bx + bw, by); vctx.lineTo(bx + bw, by + L);
+        vctx.moveTo(bx + bw, by + bh - L); vctx.lineTo(bx + bw, by + bh); vctx.lineTo(bx + bw - L, by + bh);
+        vctx.moveTo(bx + L, by + bh); vctx.lineTo(bx, by + bh); vctx.lineTo(bx, by + bh - L);
+        vctx.stroke();
+        if (!labels) continue;
+        const conf = Math.min(0.99, it.conf + Math.sin(Math.floor(simT * 3) * 1.7 + it.id) * 0.012);
+        const txt = NAMES[it.kind] + ' ' + conf.toFixed(2);
+        const ind = it.claimed ? 11 : 0;
+        const tw = Math.ceil(vctx.measureText(txt).width) + 8 + ind;
+        const lx = Math.min(Math.round(bx - 0.5), cw - tw - 2), ly0 = by - 16 < 2 ? Math.round(by + bh + 2) : Math.round(by - 15.5);
+        // si choca con otra etiqueta, sube y la une a su caja con una guía
+        let ly = ly0;
+        for (let t = 0; t < 4; t++) {
+          const o = taken.find(r => lx < r[0] + r[2] && lx + tw > r[0] && ly < r[1] + 15 && ly + 15 > r[1]);
+          if (!o) break;
+          ly = o[1] - 16;
+        }
+        taken.push([lx, ly, tw]);
+        vctx.fillStyle = AI_CSS;
+        if (ly !== ly0) vctx.fillRect(lx, ly + 14, 1, Math.max(0, by - ly - 14));
+        vctx.fillRect(lx, ly, tw, 14);
+        vctx.fillStyle = '#062459';
+        if (ind) { vctx.beginPath(); vctx.moveTo(lx + 7, ly + 3.5); vctx.lineTo(lx + 10.5, ly + 7); vctx.lineTo(lx + 7, ly + 10.5); vctx.lineTo(lx + 3.5, ly + 7); vctx.closePath(); vctx.fill(); }
+        vctx.fillText(txt, lx + 4 + ind, ly + 7.5);
+      }
+      vctx.globalAlpha = 1;
+    }
+
+    // Cámara isométrica con paralaje suave; al entrar baja desde un ángulo alto, gira y se acerca
     let aspect = 2, px = 0, py = 0, tx = 0, ty = 0;
+    const CAM = INTRO + 0.9;
+    let camT = reduce ? CAM : -0.35;
     function size() {
       const r = stage.getBoundingClientRect();
       if (!r.width || !r.height) return;
@@ -562,13 +758,20 @@
       cw = r.width; ch = r.height; aspect = r.width / r.height;
       const narrow = aspect < 1.2;
       fitOrtho(cam, aspect, narrow ? 3.1 : 4.35, narrow ? 2.45 : 2.3);
+      if (vctx) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        vis.width = Math.round(r.width * dpr); vis.height = Math.round(r.height * dpr);
+        vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
     }
     function view(time) {
       px += (tx - px) * 0.05; py += (ty - py) * 0.05;
-      const k = 1 - easeOut(clamp01(introT / INTRO));
-      const az = 0.62 + px * 0.12 + (reduce ? 0 : Math.sin(time * 0.1) * 0.05) + k * 0.35;
-      const el = 0.5 - py * 0.05 + k * 0.12;
+      const k = Math.pow(1 - clamp01(camT / CAM), 4);
+      const az = 0.62 + px * 0.12 + (reduce ? 0 : Math.sin(time * 0.1) * 0.05) + k * 0.6;
+      const el = 0.5 - py * 0.05 + k * 0.32;
       aim(cam, target, az, el);
+      const z = 1 - k * 0.3;
+      if (Math.abs(cam.zoom - z) > 1e-4) { cam.zoom = z; cam.updateProjectionMatrix(); }
     }
     stage.addEventListener('pointermove', e => {
       const r = stage.getBoundingClientRect();
@@ -577,22 +780,40 @@
     });
     stage.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
 
-    const hc = document.getElementById('hudCount');
+    // El dron sigue al cursor sobre un plano a 2.1 de altura; en pantallas táctiles, un toque lo guía unos segundos
+    const caster = new T.Raycaster(), ndc = new T.Vector2(), flyPlane = new T.Plane(V(0, 1, 0), -2.1), hit = V();
+    let touchUntil = 0;
+    function aimDrone(e) {
+      const r = stage.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2);
+      caster.setFromCamera(ndc, cam);
+      if (!caster.ray.intersectPlane(flyPlane, hit)) return false;
+      drone.aim.set(clamp(hit.x, -3.6, 3.9), 2.1, clamp(hit.z, -2.5, 2.0));
+      return true;
+    }
+    stage.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && aimDrone(e)) drone.follow = true; });
+    stage.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') drone.follow = false; });
+    stage.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && aimDrone(e)) { drone.follow = true; touchUntil = performance.now() + 2600; } });
+
+    const hc = document.getElementById('hudCount'), hv = document.getElementById('hudVis');
+    const hud = () => { if (hc) hc.textContent = String(placed).padStart(4, '0'); if (hv) hv.textContent = pad(visCount); };
     let running = false, raf = 0, last = 0, hudT = 0;
-    function draw() { view(simT); renderer.render(scene, cam); placeCalls(); stage.classList.add('is-live'); }
+    function draw() { view(simT); renderer.render(scene, cam); placeCalls(); drawVision(); stage.classList.add('is-live'); }
     function frame(now) {
       raf = 0;
       const dt = Math.min((now - last) / 1000, 0.05); last = now;
+      if (camT < CAM) camT += dt;
       if (introT < INTRO) { introT += dt; applyIntro(); }
       else { step(dt); updateSlats(); }
+      if (touchUntil && now > touchUntil) { touchUntil = 0; drone.follow = false; }
       draw();
-      hudT -= dt; if (hudT <= 0 && hc) { hc.textContent = String(placed).padStart(4, '0'); hudT = 0.2; }
+      hudT -= dt; if (hudT <= 0) { hud(); hudT = 0.2; }
       if (running) raf = requestAnimationFrame(frame);
     }
     function start() { if (running || reduce) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
     function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
-    size(); draw();
-    if (hc) hc.textContent = String(placed).padStart(4, '0');
+    size(); draw(); hud();
+    document.addEventListener('langchange', () => { labelCalls(); relabelVision(); if (!running) draw(); });
     repaint.push(() => { if (!running) draw(); });
     new ResizeObserver(() => { size(); if (!running) draw(); }).observe(stage);
     let inView = true;

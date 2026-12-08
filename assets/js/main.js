@@ -9,10 +9,21 @@
   // ---------- tema ----------
   try { const saved = localStorage.getItem('dm-theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
   const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
-  document.getElementById('themeToggle').addEventListener('click', () => {
+  // El tema nuevo se revela en un círculo que crece desde el botón
+  document.getElementById('themeToggle').addEventListener('click', (ev) => {
     const next = isDark() ? 'light' : 'dark';
     const apply = () => { root.dataset.theme = next; try { localStorage.setItem('dm-theme', next); } catch (e) {} };
-    if (document.startViewTransition && !reduce) document.startViewTransition(apply); else apply();
+    if (!document.startViewTransition || reduce) return apply();
+    const b = ev.currentTarget.getBoundingClientRect();
+    const x = b.left + b.width / 2, y = b.top + b.height / 2;
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add('vt-theme');
+    const vt = document.startViewTransition(apply);
+    vt.ready.then(() => root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 720, easing: 'cubic-bezier(.65,0,.15,1)', pseudoElement: '::view-transition-new(root)' }
+    )).catch(() => {});
+    vt.finished.finally(() => root.classList.remove('vt-theme'));
   });
 
   // ---------- copiar correo ----------
@@ -90,6 +101,8 @@
   const stackMQ = matchMedia('(min-width: 1000px) and (min-height: 760px)');
   const anims = reduce ? [] : [...document.querySelectorAll('[data-anim]')];
   if (anims.length) root.classList.add('anim');
+  const heroPlate = document.querySelector('.hero-plate');
+  let lastHp = -1;
 
   // Desfase escalonado para tarjetas en la misma fila de una cuadrícula
   function measureOffsets() {
@@ -157,6 +170,12 @@
       s.style.setProperty('--cover', p.toFixed(3));
     }));
 
+    // salida del inicio: la placa se inclina hacia el fondo cuando su borde inferior sube por la pantalla
+    if (heroPlate && !reduce) {
+      const hp = clamp01((h * 0.75 - heroPlate.getBoundingClientRect().bottom) / (h * 0.75));
+      if (Math.abs(hp - lastHp) > 0.001) { lastHp = hp; heroPlate.style.setProperty('--hp', hp.toFixed(3)); }
+    }
+
     const max = root.scrollHeight - h;
     if (progress) progress.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0);
   }
@@ -185,7 +204,7 @@
     document.querySelectorAll('[data-count]').forEach(c => co.observe(c));
   }
 
-  // ---------- retícula con coordenadas en el hero ----------
+  // ---------- retícula con coordenadas y foco de luz en el hero ----------
   const stage = document.getElementById('stage');
   const xh = stage && stage.querySelector('.xh');
   if (xh) {
@@ -195,6 +214,8 @@
       const x = e.clientX - r.left, y = e.clientY - r.top;
       xh.style.setProperty('--x', x + 'px');
       xh.style.setProperty('--y', y + 'px');
+      stage.style.setProperty('--sx', x.toFixed(0) + 'px');
+      stage.style.setProperty('--sy', y.toFixed(0) + 'px');
       label.textContent = 'X ' + Math.round((x / r.width) * 8000 - 4000) + ' · Y ' + Math.round((1 - y / r.height) * 4000) + ' mm';
     });
   }

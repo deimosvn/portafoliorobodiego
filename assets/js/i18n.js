@@ -37,13 +37,39 @@
     'ui.footer': ['Real-time drawings and CAD viewer built with', 'リアルタイム図面とCADビューアの制作：', '实时图纸与 CAD 查看器基于'],
 
     'hero.namealt': ['', 'ディエゴ・エドゥアルド・マルティネス・クルス', '迭戈·爱德华多·马丁内斯·克鲁斯'],
-    'hero.role': ['Associate in Robotics (TSU) · Founder & CEO of Qubiko', 'ロボット工学 TSU（準学士）· Qubiko 創業者兼CEO', '机器人专业 TSU（副学士）· Qubiko 创始人兼 CEO'],
-    'hero.lede': ['Industrial robotics, AI and startups that make technology accessible, from Mexicali, Baja California.', '産業用ロボット、AI、そしてテクノロジーを身近にするスタートアップ。メキシコ・バハカリフォルニア州メヒカリから。', '工业机器人、人工智能与让技术更普及的创业项目，来自墨西哥下加利福尼亚州墨西卡利。'],
-    'hero.cta1': ['View projects', 'プロジェクトを見る', '查看项目'],
-    'hero.canvas': ['Animated manufacturing line with five robot types: six-axis arm, delta robot, SCARA robot, mobile robot and drone', '5種類のロボットが動く製造ライン：6軸アーム、デルタロボット、SCARAロボット、移動ロボット、ドローン', '五种机器人运行的生产线动画：六轴机械臂、Delta 机器人、SCARA 机器人、移动机器人和无人机'],
-    'hero.fig': ['Fig. 01 · Manufacturing line · 5 robot types', '図01 · 製造ライン · 5種類のロボット', '图 01 · 生产线 · 5 种机器人'],
+    'hero.role': ['Founder & CEO of Qubiko · Mechatronics Engineer, Associate in Robotics (TSU)', 'Qubiko 創業者兼CEO · メカトロニクスエンジニア、ロボット工学 TSU（準学士）', 'Qubiko 创始人兼 CEO · 机电一体化工程师，机器人专业 TSU（副学士）'],
+    'hero.lede': ['Entrepreneur in artificial intelligence and robotics. At Qubiko, AI turns an idea into a complete robotics project: 3D design, code and wiring diagram.', 'AIとロボティクスの起業家。Qubikoでは、AIがアイデアを3D設計・コード・電気配線図まで揃ったロボットプロジェクトに変えます。', '人工智能与机器人领域的创业者。在 Qubiko，AI 能把一个想法变成完整的机器人项目：3D 设计、代码和电路图。'],
+    'hero.cta1': ['See startups', 'スタートアップを見る', '查看创业项目'],
+    'hero.canvas': ['Animated manufacturing line with computer vision and five robot types: six-axis arm, delta robot, SCARA robot, mobile robot and drone', 'コンピュータビジョンと5種類のロボットが動く製造ライン：6軸アーム、デルタロボット、SCARAロボット、移動ロボット、ドローン', '带有机器视觉和五种机器人的生产线动画：六轴机械臂、Delta 机器人、SCARA 机器人、移动机器人和无人机'],
+    'hero.fig': ['Fig. 01 · Physical AI · Manufacturing line with computer vision', '図01 · フィジカルAI · コンピュータビジョン搭載の製造ライン', '图 01 · 物理 AI · 带机器视觉的生产线'],
     'hero.pieces': ['Parts', '個数', '件数'],
     'hero.legend': ['<b>1</b> 6-axis · <b>2</b> Delta · <b>3</b> SCARA · <b>4</b> AMR · <b>5</b> Drone', '<b>1</b> 6軸 · <b>2</b> デルタ · <b>3</b> SCARA · <b>4</b> AMR · <b>5</b> ドローン', '<b>1</b> 六轴 · <b>2</b> Delta · <b>3</b> SCARA · <b>4</b> AMR · <b>5</b> 无人机'],
+    'hero.status': ['Building <b>Qubiko</b> · AI and robotics startup', '<b>Qubiko</b> を構築中 · AI・ロボティクスのスタートアップ', '正在打造 <b>Qubiko</b> · AI 与机器人创业公司'],
+    'hero.coord': ['32.62° N · 115.45° W', '北緯32.62° · 西経115.45°', '北纬 32.62° · 西经 115.45°'],
+    'hero.pre': ['I build', '', '我打造'],
+    'hero.post': ['', 'をつくる', ''],
+    'hero.vision': ['AI vision', 'AIビジョン', 'AI 视觉'],
+    'hero.objs': ['objects', '物体', '个物体'],
+    'hero.k1': ['Detection', '検出', '检测'],
+    'hero.k2': ['Planned path', '計画軌道', '规划轨迹'],
+    'hero.k3': ['Trail', '軌跡', '运动拖尾'],
+    'hero.hint': ['Move the cursor · the drone follows you', 'カーソルを動かすとドローンがついてきます', '移动光标 · 无人机会跟随你'],
+    'hero.hint2': ['Tap to guide the drone', 'タップしてドローンを誘導', '点击引导无人机'],
+    'hero.mq': ['Programs, certifications and competitions', 'プログラム・認定・コンテスト', '项目、认证与竞赛'],
+    'hb.label': ['Now building', 'いまつくっているもの', '正在打造'],
+    'hb.live': ['Live', '稼働中', '运营中'],
+    'hb.q.p': ['AI platform with its own hardware, Qubiko Core and DowelBot, for building any STEM project.', '独自ハードウェア（Qubiko Core と DowelBot）を備えたAIプラットフォームで、あらゆるSTEMプロジェクトをつくれます。', '配备自研硬件 Qubiko Core 和 DowelBot 的 AI 平台，可以打造任何 STEM 项目。'],
+    'hb.q.in': ['Describe your idea', 'アイデアを入力', '描述你的想法'],
+    'hb.s1': ['3D design', '3D設計', '3D 设计'],
+    'hb.s2': ['Code', 'コード', '代码'],
+    'hb.s3': ['Wiring diagram', '電気配線図', '电路图'],
+    'hb.s4': ['Step-by-step guide', '手順ガイド', '分步指南'],
+    'hb.ai.crumbs': ['AI <span>&gt;</span> <b>Physical AI</b>', 'AI <span>&gt;</span> <b>フィジカルAI</b>', 'AI <span>&gt;</span> <b>物理 AI</b>'],
+    'hb.ai.h': ['Robots that learn', '学習するロボット', '会学习的机器人'],
+    'hb.ai.p': ['I train robots in physics simulation before taking them into the real world.', 'ロボットを物理シミュレーションで訓練してから、現実の世界へ送り出します。', '我先在物理仿真中训练机器人，再把它们带到现实世界。'],
+    'hb.ai.cta': ['See live demo', 'ライブデモを見る', '查看实时演示'],
+    'hb.c.p': ['The club for founders, makers and creators in Mexicali. Build Night every Thursday.', 'メヒカリの起業家・メイカー・クリエイターのためのクラブ。毎週木曜日は Build Night。', '墨西卡利创始人、创客与创作者的俱乐部。每周四举办 Build Night。'],
+    'hb.c.role': ['<b>Founder & captain</b> · Collab Match', '<b>創設者兼キャプテン</b> · Collab Match', '<b>创始人兼队长</b> · Collab Match'],
     'm.1': ['students trained in robotics', '人の生徒がロボットを学習', '名学生接受机器人培训'],
     'm.2n': ['1<sup>st</sup>', '1<sup>位</sup>', '第1<sup>名</sup>'],
     'm.2': ['place nationally in Bécalos × POSiBLE 2026', 'Bécalos × POSiBLE 2026 全国大会', 'Bécalos × POSiBLE 2026 全国赛'],
@@ -348,6 +374,15 @@
     'Brazo de 6 ejes': ['6-axis arm', '6軸アーム', '六轴机械臂'], 'Robot delta': ['Delta robot', 'デルタロボット', 'Delta 机器人'],
     'Robot SCARA': ['SCARA robot', 'SCARAロボット', 'SCARA 机器人'], 'Robot móvil AMR': ['AMR mobile robot', '移動ロボット AMR', 'AMR 移动机器人'],
     'Dron de inventario': ['Inventory drone', '在庫管理ドローン', '盘点无人机'],
+    // Inicio: frase rotativa, demo de Qubiko y etiquetas de la capa de visión
+    'startups de IA': ['AI startups', 'AIスタートアップ', 'AI 创业公司'], 'robots que aprenden': ['robots that learn', '学習するロボット', '会学习的机器人'],
+    'hardware educativo': ['educational hardware', '教育用ハードウェア', '教育硬件'], 'comunidad de founders': ['founder communities', '起業家コミュニティ', '创始人社区'],
+    'Un robot que riegue mis plantas': ['A robot that waters my plants', '植物に水をやるロボット', '给植物浇水的机器人'],
+    'Un brazo que ordene piezas por color': ['An arm that sorts parts by color', '色で部品を仕分けるアーム', '按颜色分拣零件的机械臂'],
+    'Un carrito que siga una línea': ['A car that follows a line', 'ライントレースする車', '循线小车'],
+    'Esperando idea': ['Waiting for an idea', 'アイデアを待っています', '等待想法'], 'Generando proyecto': ['Generating project', 'プロジェクトを生成中', '正在生成项目'],
+    'Proyecto listo': ['Project ready', 'プロジェクト完成', '项目已就绪'],
+    'cubo': ['cube', 'キューブ', '立方体'], 'disco': ['disc', 'ディスク', '圆盘'],
     '{n} piezas · {k} números de parte': ['{n} parts · {k} part numbers', '部品 {n} 点 · 品番 {k} 種', '{n} 个零件 · {k} 个零件号'],
     'Escala {s} · envolvente {e}': ['Scale {s} · envelope {e}', '縮尺 {s} · 外形 {e}', '比例 {s} · 外形尺寸 {e}'],
     'Visor CAD': ['CAD viewer', 'CADビューア', 'CAD 查看器'], 'Ensamble completo': ['Full assembly', '全体アセンブリ', '完整装配体'],
@@ -478,7 +513,10 @@
   function set(next, save = true) {
     if (save) { try { localStorage.setItem('dm-lang', next); } catch (e) {} }
     const run = () => apply(next);
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(run); else run();
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return run();
+    const root = document.documentElement;
+    root.classList.add('vt-lang');
+    document.startViewTransition(run).finished.finally(() => root.classList.remove('vt-lang'));
   }
   function detect() {
     try { const q = new URLSearchParams(location.search).get('lang'); if (q && LANGS.includes(q)) return q; } catch (e) {}
