@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/css/styles.css?v=16">
+<link rel="stylesheet" href="assets/css/styles.css?v=17">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -50,6 +50,8 @@
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></g></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .8A11.2 11.2 0 0 0 8.46 22.63c.56.1.77-.24.77-.54v-1.9c-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.16-3-.12-.29-.5-1.43.11-2.97 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.97.72.78 1.16 1.78 1.16 3 0 4.3-2.63 5.25-5.13 5.53.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8z"/></symbol>
 </svg>
 
@@ -601,6 +603,39 @@
       </article>
     </div>
 
+    <section class="lab" id="simlab" aria-labelledby="simlab-h">
+      <div class="sub-h" data-anim>
+        <h3 class="sub-title" id="simlab-h" data-i18n="lab.h">Laboratorio de simulación · Physical AI</h3>
+        <span class="lab-live"><i></i><span data-i18n="lab.live">En vivo en el navegador</span></span>
+      </div>
+      <p class="mono-p lab-intro" data-anim data-i18n="lab.p">Cuatro robots que corren en vivo en tu navegador: un humanoide bípedo, MicroDuck, un perro robot y un rover. Cinemática inversa, marchas por fase, recuperación ante empujones, LiDAR, un brazo que planea su trayectoria y visión por computadora sobre la cámara a bordo. Es una réplica ligera en Three.js del flujo que trabajo con ROS 2, Gazebo, Isaac Sim, PyBullet, Webots, MoveIt y OpenCV.</p>
+      <div class="lab-shell" data-anim>
+        <div class="lab-top">
+          <div class="lab-tabs" role="tablist" aria-label="Robots" data-i18n-attr="aria-label:lab.robots">
+            <button type="button" role="tab" data-robot="biped" aria-selected="true"><span class="lab-n">01</span><span data-i18n="lab.biped">Bípedo</span></button>
+            <button type="button" role="tab" data-robot="duck" aria-selected="false" tabindex="-1"><span class="lab-n">02</span>MicroDuck</button>
+            <button type="button" role="tab" data-robot="dog" aria-selected="false" tabindex="-1"><span class="lab-n">03</span><span data-i18n="lab.dog">Perro robot</span></button>
+            <button type="button" role="tab" data-robot="rover" aria-selected="false" tabindex="-1"><span class="lab-n">04</span>Rover</button>
+          </div>
+          <div class="lab-ctl">
+            <button class="btn sm" type="button" data-act="push" data-i18n="lab.push">Empujar</button>
+            <button class="btn ghost sm" type="button" data-act="play" aria-pressed="false"><svg aria-hidden="true"><use href="#i-pause"/></svg><span>Pausa</span></button>
+            <button class="lab-tg" type="button" data-act="vision" aria-pressed="true" data-i18n="lab.vision">Visión</button>
+            <button class="lab-tg" type="button" data-act="scan" aria-pressed="true">LiDAR</button>
+            <button class="lab-tg" type="button" data-act="tf" aria-pressed="false">TF</button>
+          </div>
+        </div>
+        <div class="lab-view">
+          <canvas class="lab-gl" role="img" aria-label="Simulación 3D de robots: humanoide bípedo, MicroDuck, perro robot y rover" data-i18n-attr="aria-label:lab.canvas"></canvas>
+          <div class="lab-hud" aria-hidden="true"></div>
+          <div class="lab-cam" aria-hidden="true"><canvas class="lab-ov"></canvas><span class="lab-cam-h">/camera/image_raw · Sobel</span><span class="lab-cam-f">OpenCV</span></div>
+          <p class="lab-hint" data-i18n="lab.hint">Arrastra para girar la cámara</p>
+          <p class="lab-nogl" data-i18n="lab.nogl">Tu navegador no tiene WebGL, así que la simulación no puede mostrarse.</p>
+        </div>
+        <div class="lab-info" aria-live="polite"></div>
+      </div>
+    </section>
+
     <div class="sub-h" id="mas-proyectos" data-anim>
       <h3 class="sub-title" data-i18n="ing.more">Más proyectos</h3>
       <button class="btn sm" type="button" data-project="*"><svg aria-hidden="true"><use href="#i-tab"/></svg><span data-i18n="ui.allproj">Explorar todos los proyectos</span></button>
@@ -1058,12 +1093,13 @@
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="assets/js/i18n.js?v=16"></script>
-<script src="assets/js/projects.js?v=16"></script>
-<script src="assets/js/cadlib.js?v=16"></script>
-<script src="assets/js/main.js?v=16"></script>
-<script src="assets/js/hero.js?v=16"></script>
-<script src="assets/js/cell.js?v=16"></script>
-<script src="assets/js/blueprint.js?v=16"></script>
-<script src="assets/js/physics.js?v=16"></script>
+<script src="assets/js/i18n.js?v=17"></script>
+<script src="assets/js/projects.js?v=17"></script>
+<script src="assets/js/cadlib.js?v=17"></script>
+<script src="assets/js/main.js?v=17"></script>
+<script src="assets/js/hero.js?v=17"></script>
+<script src="assets/js/cell.js?v=17"></script>
+<script src="assets/js/blueprint.js?v=17"></script>
+<script src="assets/js/physics.js?v=17"></script>
+<script src="assets/js/simlab.js?v=17"></script>
 </html>

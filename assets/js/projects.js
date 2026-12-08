@@ -76,6 +76,31 @@
     adv: T('Ventajas', 'Advantages', '特長', '优势'), conn: T('Conexión', 'Connectivity', '接続', '连接'), eco: T('Ecosistema', 'Ecosystem', 'エコシステム', '生态'),
   };
 
+  // Textos comunes de las simulaciones del laboratorio (#simlab)
+  const SIM = {
+    kind: T('Simulación · Physical AI', 'Simulation · Physical AI', 'シミュレーション · フィジカルAI', '仿真 · 物理 AI'),
+    live: { s: 'live', t: T('Simulación en vivo en esta página', 'Live simulation on this page', 'このページでライブ実行中', '本页实时运行') },
+    open: T('Abrir en el laboratorio', 'Open in the lab', 'ラボで開く', '在实验室中打开'),
+    cap: T('Captura del laboratorio: materiales PBR, sombras suaves y luz de estudio', 'Lab capture: PBR materials, soft shadows and studio lighting', 'ラボのキャプチャ：PBR マテリアル、ソフトシャドウ、スタジオ照明', '实验室截图：PBR 材质、柔和阴影与摄影棚光照'),
+    model: T('Modelo', 'Model', 'モデル', '模型'), gait: T('Marcha', 'Gait', '歩容', '步态'), ctrl: T('Control', 'Control', '制御', '控制'),
+    sens: T('Sensores', 'Sensors', 'センサー', '传感器'), flow: T('Flujo de trabajo', 'Workflow', 'ワークフロー', '工作流程'),
+    head: T('IMU y cámara en la cabeza', 'IMU and head camera', 'IMU と頭部カメラ', 'IMU 与头部相机'),
+    plat: T('Three.js en el navegador: réplica interactiva del modelo', 'Three.js in the browser: an interactive replica of the model', 'ブラウザ上の Three.js（モデルのインタラクティブな再現）', '浏览器中的 Three.js：模型的交互式复现'),
+    note: T('Valores del modelo simulado en el navegador, no mediciones de un robot físico.', 'Values from the model simulated in the browser, not measurements from a physical robot.', 'ブラウザでシミュレーションしたモデルの値であり、実機の測定値ではありません。', '数值来自浏览器中的仿真模型，并非实体机器人的测量值。'),
+    topics: T('Tópicos estilo ROS 2', 'ROS 2–style topics', 'ROS 2 形式のトピック', 'ROS 2 风格话题'),
+    legs: T('<code>/joint_states</code>: cadera y rodilla de cada pierna.', '<code>/joint_states</code>: hip and knee of each leg.', '<code>/joint_states</code>：各脚の股関節と膝。', '<code>/joint_states</code>：每条腿的髋关节与膝关节。'),
+    imu: T('<code>/imu</code>: roll y pitch del cuerpo.', '<code>/imu</code>: body roll and pitch.', '<code>/imu</code>：胴体のロールとピッチ。', '<code>/imu</code>：机身横滚角与俯仰角。'),
+    odom: T('<code>/odom</code>: velocidad y rumbo.', '<code>/odom</code>: speed and heading.', '<code>/odom</code>：速度と方位。', '<code>/odom</code>：速度与航向。'),
+    cam: T('<code>/camera/image_raw</code>: imagen de la cámara a bordo con filtro Sobel y detecciones con su distancia.', '<code>/camera/image_raw</code>: onboard camera image with a Sobel filter and detections with their distance.', '<code>/camera/image_raw</code>：搭載カメラの画像。Sobel フィルタと距離付きの検出結果を表示。', '<code>/camera/image_raw</code>：机载相机图像，带 Sobel 滤波和含距离的检测结果。'),
+    tryWalk: T('En el laboratorio de esta página puedes empujarlo, pausarlo, girar la cámara arrastrando y activar la visión y los ejes TF.', 'In the lab on this page you can push it, pause it, drag to orbit the camera and toggle the vision view and the TF axes.', 'このページのラボでは、押す、一時停止する、ドラッグでカメラを回す、ビジョン表示と TF 軸を切り替える、といった操作ができます。', '在本页的实验室中，你可以推它、暂停、拖动旋转相机，并切换视觉画面和 TF 坐标轴。'),
+    m: {
+      dof: T('grados de libertad del modelo', 'degrees of freedom in the model', 'モデルの自由度', '模型自由度'),
+      cycle: T('ciclo de marcha', 'gait cycle', '歩行周期', '步态周期'),
+      stance: T('del ciclo con el pie en apoyo', 'of the cycle with the foot in stance', '周期に占める立脚期', '周期中脚处于支撑相的比例'),
+      speed: T('velocidad de avance', 'forward speed', '前進速度', '前进速度'),
+    },
+  };
+
   // ---------- proyectos ----------
   const GH = 'https://github.com/deimosvn/';
   const LIST = [
@@ -338,6 +363,163 @@
         { h: H.flow, wide: true, steps: ['@l6.f1', '@l6.f2', '@l6.f3', '@l6.f4'], core: 2 },
       ],
       tags: ['Python', 'PyTorch', 'YOLOv8', 'ResNet-50', 'U-Net', 'Qiskit', 'NVIDIA Jetson Orin'],
+    },
+    {
+      id: 'sim-biped', sim: 'biped', group: 'sim', ico: 'BP', at: 'simlab', kind: SIM.kind,
+      tab: T('Humanoide bípedo', 'Bipedal humanoid', '二足ヒューマノイド', '双足人形机器人'),
+      title: T('Humanoide bípedo', 'Bipedal humanoid', '二足歩行ヒューマノイド', '双足人形机器人'),
+      sum: T('Marcha por fase con cinemática inversa analítica en cada pierna, balanceo lateral del tronco y brazos en contrafase. Si lo empujas, un lazo resorte-amortiguador regresa el tronco al centro.',
+        'Phase-based gait with analytic inverse kinematics on each leg, lateral torso sway and counter-swinging arms. If you push it, a spring-damper loop brings the torso back to center.',
+        '各脚の解析的逆運動学による位相ベースの歩行、胴体の横揺れ、逆位相の腕振り。押すと、ばね・ダンパのループが胴体を中心に戻します。',
+        '基于相位的步态，每条腿使用解析逆运动学，躯干横向摆动，手臂反相摆动。推它时，弹簧-阻尼回路会把躯干拉回中心。'),
+      chips: [SIM.live, T('19 GDL', '19 DOF', '19 自由度', '19 自由度'), 'IK'],
+      links: [{ k: 'live', href: '#simlab', sim: 'biped', t: SIM.open }],
+      media: { img: ['sim/biped.webp', 1200, 675, '', T('Humanoide bípedo caminando en el laboratorio simulado', 'Bipedal humanoid walking in the simulated lab', 'シミュレーションのラボを歩く二足ヒューマノイド', '在仿真实验室中行走的双足人形机器人')], cap: SIM.cap },
+      spec: [
+        [SIM.model, T('Humanoide de 19 GDL', '19-DOF humanoid', '19自由度のヒューマノイド', '19 自由度人形机器人')],
+        [SIM.gait, T('Ciclo de 1.05 s · 60 % en apoyo · 0.50 m/s', '1.05 s cycle · 60% stance · 0.50 m/s', '周期 1.05 s · 立脚 60% · 0.50 m/s', '周期 1.05 s · 支撑相 60% · 0.50 m/s')],
+        [SIM.ctrl, T('IK analítica de 2 eslabones por pierna y resorte-amortiguador en el tronco', 'Analytic 2-link IK per leg and a spring-damper on the torso', '脚ごとの解析的2リンク IK と胴体のばね・ダンパ', '每条腿的解析两连杆 IK，加躯干弹簧-阻尼')],
+        [SIM.sens, SIM.head],
+        [L.platform, SIM.plat],
+        [SIM.flow, 'ROS 2 · Isaac Sim · PyBullet'],
+        [L.note, SIM.note],
+      ],
+      metrics: [['19', SIM.m.dof], ['1.05 s', SIM.m.cycle], ['60 %', SIM.m.stance], ['0.50 m/s', SIM.m.speed]],
+      secs: [
+        { h: H.how, ul: [
+          T('Cada pie sigue una trayectoria por fase: avanza en línea recta durante el apoyo y en arco durante el vuelo.', 'Each foot follows a phase-based path: a straight line during stance and an arc during swing.', '各足は位相に沿った軌道をたどります。立脚期は直線、遊脚期は弧を描きます。', '每只脚沿相位轨迹运动：支撑相走直线，摆动相走弧线。'),
+          T('La IK analítica convierte la posición de cada pie en ángulos de cadera y rodilla.', 'Analytic IK turns each foot position into hip and knee angles.', '解析的 IK が足の位置を股関節と膝の角度に変換します。', '解析 IK 将每只脚的位置换算成髋关节和膝关节角度。'),
+          T('El tronco se balancea hacia el pie de apoyo y los brazos se mueven en contrafase con las piernas.', 'The torso sways toward the stance foot and the arms swing in counter-phase with the legs.', '胴体は立脚側へ揺れ、腕は脚と逆位相で振られます。', '躯干向支撑脚一侧摆动，手臂与腿反相摆动。'),
+          T('Un empujón desplaza el tronco; el resorte-amortiguador lo regresa al centro sin detener la marcha.', 'A push displaces the torso; the spring-damper brings it back to center without stopping the gait.', '押されると胴体がずれますが、ばね・ダンパが歩行を止めずに中心へ戻します。', '推一下会使躯干偏移；弹簧-阻尼在不中断步态的情况下把它拉回中心。'),
+        ] },
+        { h: SIM.topics, ul: [SIM.legs, SIM.imu, SIM.odom, SIM.cam] },
+        { h: H.try, wide: true, p: SIM.tryWalk },
+      ],
+      tags: ['ROS 2', 'Isaac Sim', 'PyBullet', 'Three.js', 'IK', '@tag.sim'],
+      rel: ['sim-duck', 'sim-dog', 'sim-rover', 'aiphysics'],
+    },
+    {
+      id: 'sim-duck', sim: 'duck', group: 'sim', ico: 'MD', at: 'simlab', kind: SIM.kind, tab: 'MicroDuck', title: 'MicroDuck',
+      sum: T('Bípedo pequeño con piernas digitígradas: la rodilla dobla hacia atrás, como en las aves. Camina contoneándose y mantiene la cabeza nivelada mientras sigue al objetivo más cercano.',
+        'A small biped with digitigrade legs: the knee bends backward, like a bird’s. It waddles while keeping its head level and tracking the nearest target.',
+        '趾行性の脚を持つ小型二足ロボット。膝は鳥のように後ろへ曲がります。体を揺らして歩きながら、頭を水平に保って最も近い対象を追います。',
+        '腿部为趾行式的小型双足机器人：膝盖像鸟一样向后弯。它摇摆前行，头部保持水平并跟踪最近的目标。'),
+      chips: [SIM.live, T('14 GDL', '14 DOF', '14 自由度', '14 自由度'), T('Digitígrado', 'Digitigrade', '趾行性', '趾行式')],
+      links: [{ k: 'live', href: '#simlab', sim: 'duck', t: SIM.open }],
+      media: { img: ['sim/duck.webp', 1200, 675, '', T('MicroDuck caminando en el laboratorio simulado', 'MicroDuck walking in the simulated lab', 'シミュレーションのラボを歩く MicroDuck', '在仿真实验室中行走的 MicroDuck')], cap: SIM.cap },
+      spec: [
+        [SIM.model, T('Bípedo digitígrado de 14 GDL', '14-DOF digitigrade biped', '14自由度の趾行性二足ロボット', '14 自由度趾行式双足机器人')],
+        [SIM.gait, T('Ciclo de 0.46 s · 56 % en apoyo · 0.20 m/s', '0.46 s cycle · 56% stance · 0.20 m/s', '周期 0.46 s · 立脚 56% · 0.20 m/s', '周期 0.46 s · 支撑相 56% · 0.20 m/s')],
+        [SIM.ctrl, T('IK con la rodilla hacia atrás y cabeza estabilizada que sigue al objetivo más cercano', 'IK with a backward-bending knee and a stabilized head that tracks the nearest target', '後ろに曲がる膝の IK と、最も近い対象を追う安定化された頭部', '膝盖向后弯的 IK，头部稳定并跟踪最近的目标')],
+        [SIM.sens, SIM.head],
+        [L.platform, SIM.plat],
+        [SIM.flow, 'ROS 2 · PyBullet · Webots'],
+        [L.note, SIM.note],
+      ],
+      metrics: [['14', SIM.m.dof], ['0.46 s', SIM.m.cycle], ['56 %', SIM.m.stance], ['0.20 m/s', SIM.m.speed]],
+      secs: [
+        { h: H.how, ul: [
+          T('Piernas digitígradas: la rodilla dobla hacia atrás, como en las aves.', 'Digitigrade legs: the knee bends backward, as in birds.', '趾行性の脚：鳥と同じく膝が後ろへ曲がります。', '趾行式腿：膝盖像鸟一样向后弯。'),
+          T('Pasos cortos y rápidos con un contoneo lateral del cuerpo.', 'Short, quick steps with a lateral waddle of the body.', '体を左右に揺らしながら、短く速い歩幅で歩きます。', '步幅短而快，身体左右摇摆。'),
+          T('La cabeza compensa la inclinación del cuerpo para mantenerse nivelada y gira hacia el objetivo más cercano.', 'The head compensates for body tilt to stay level and turns toward the nearest target.', '頭は胴体の傾きを打ち消して水平を保ち、最も近い対象の方へ向きます。', '头部补偿身体倾斜以保持水平，并转向最近的目标。'),
+          T('Al empujarlo, un resorte-amortiguador regresa el cuerpo a su posición.', 'When pushed, a spring-damper returns the body to its position.', '押されると、ばね・ダンパが胴体を元の位置へ戻します。', '被推时，弹簧-阻尼将身体拉回原位。'),
+        ] },
+        { h: SIM.topics, ul: [SIM.legs, SIM.imu, SIM.odom, SIM.cam] },
+        { h: H.try, wide: true, p: SIM.tryWalk },
+      ],
+      tags: ['ROS 2', 'PyBullet', 'Webots', 'Three.js', 'IK', '@tag.sim'],
+      rel: ['sim-biped', 'sim-dog', 'sim-rover'],
+    },
+    {
+      id: 'sim-dog', sim: 'dog', group: 'sim', ico: 'DG', at: 'simlab', kind: SIM.kind,
+      tab: T('Perro robot', 'Robot dog', 'ロボット犬', '机器狗'),
+      title: T('Perro robot', 'Robot dog', '四足ロボット犬', '四足机器狗'),
+      sum: T('Cuadrúpedo de 12 articulaciones con trote diagonal: abducción, cadera y rodilla por pata, resueltas con IK. Un LiDAR 3D de 16 anillos barre el entorno y una cámara frontal alimenta la visión.',
+        'A 12-joint quadruped with a diagonal trot: abduction, hip and knee per leg, solved with IK. A 16-ring 3D LiDAR scans the surroundings and a front camera feeds the vision pipeline.',
+        '12関節の四足ロボットで、対角トロットで歩行。各脚の外転・股・膝を IK で解きます。16リングの3D LiDAR が周囲をスキャンし、前方カメラが画像処理に映像を送ります。',
+        '12 关节四足机器人，采用对角小跑步态：每条腿的外展、髋和膝由 IK 求解。16 线 3D LiDAR 扫描环境，前置相机为视觉流程提供图像。'),
+      chips: [SIM.live, T('12 GDL', '12 DOF', '12 自由度', '12 自由度'), 'LiDAR 3D'],
+      links: [{ k: 'live', href: '#simlab', sim: 'dog', t: SIM.open }],
+      media: { img: ['sim/dog.webp', 1200, 675, '', T('Perro robot trotando con la nube de puntos del LiDAR 3D', 'Robot dog trotting with its 3D LiDAR point cloud', '3D LiDAR の点群とともにトロットするロボット犬', '带 3D LiDAR 点云小跑的机器狗')], cap: T('Los anillos azules son la nube de puntos del LiDAR 3D, coloreada por distancia', 'The blue rings are the 3D LiDAR point cloud, colored by distance', '青いリングは距離で色分けした 3D LiDAR の点群です', '蓝色圆环是按距离着色的 3D LiDAR 点云') },
+      spec: [
+        [SIM.model, T('Cuadrúpedo de 12 GDL: abducción, cadera y rodilla por pata', '12-DOF quadruped: abduction, hip and knee per leg', '12自由度の四足：各脚に外転・股・膝', '12 自由度四足：每条腿外展、髋、膝')],
+        [SIM.gait, T('Trote diagonal · ciclo de 0.5 s · 55 % en apoyo · 0.60 m/s', 'Diagonal trot · 0.5 s cycle · 55% stance · 0.60 m/s', '対角トロット · 周期 0.5 s · 立脚 55% · 0.60 m/s', '对角小跑 · 周期 0.5 s · 支撑相 55% · 0.60 m/s')],
+        [SIM.ctrl, T('IK por pata y resorte-amortiguador en el cuerpo', 'Per-leg IK and a spring-damper on the body', '脚ごとの IK と胴体のばね・ダンパ', '每条腿 IK，机身弹簧-阻尼')],
+        [SIM.sens, T('LiDAR 3D de 16 anillos (±15°, 360 haces por vuelta, 10 Hz), cámara frontal e IMU', '16-ring 3D LiDAR (±15°, 360 beams per turn, 10 Hz), front camera and IMU', '16リングの3D LiDAR（±15°、1周360ビーム、10 Hz）、前方カメラ、IMU', '16 线 3D LiDAR（±15°，每圈 360 束，10 Hz）、前置相机与 IMU')],
+        [L.platform, SIM.plat],
+        [SIM.flow, 'ROS 2 · Gazebo · Isaac Sim · OpenCV'],
+        [L.note, SIM.note],
+      ],
+      metrics: [
+        ['12', SIM.m.dof],
+        ['16', T('anillos del LiDAR 3D', '3D LiDAR rings', '3D LiDAR のリング数', '3D LiDAR 线数')],
+        ['5,760', T('haces por barrido', 'beams per sweep', '1回のスキャンのビーム数', '每次扫描的光束数')],
+        ['0.60 m/s', T('velocidad de trote', 'trotting speed', 'トロット速度', '小跑速度')],
+      ],
+      secs: [
+        { h: H.how, ul: [
+          T('Trote diagonal: cada par de patas opuestas se mueve a la vez.', 'Diagonal trot: each pair of opposite legs moves together.', '対角トロット：対角の脚のペアが同時に動きます。', '对角小跑：每对对角腿同时移动。'),
+          T('La IK resuelve cadera y rodilla de cada pata a partir de la posición del pie.', 'IK solves each leg’s hip and knee from the foot position.', 'IK が足の位置から各脚の股関節と膝を求めます。', 'IK 根据足端位置求解每条腿的髋与膝。'),
+          T('Un empujón desplaza el cuerpo; el resorte-amortiguador lo regresa sin dejar de trotar.', 'A push displaces the body; the spring-damper brings it back while it keeps trotting.', '押されると胴体がずれますが、トロットを続けたままばね・ダンパが戻します。', '推一下机身会偏移；弹簧-阻尼在继续小跑的同时把它拉回。'),
+          T('El LiDAR lanza 16 anillos entre −15° y +15°: los que pegan en el piso dibujan círculos alrededor del robot y los obstáculos los cortan.', 'The LiDAR casts 16 rings between −15° and +15°: those that hit the floor draw circles around the robot, and obstacles cut through them.', 'LiDAR は −15°〜+15° に16本のリングを照射します。床に当たったビームはロボットの周りに円を描き、障害物がそれを遮ります。', 'LiDAR 在 −15° 到 +15° 之间发出 16 线光束：打到地面的光束在机器人周围形成圆环，障碍物会将其截断。'),
+        ] },
+        { h: SIM.topics, ul: [
+          T('<code>/points</code>: nube de puntos 3D del LiDAR, coloreada por distancia.', '<code>/points</code>: 3D LiDAR point cloud, colored by distance.', '<code>/points</code>：距離で色分けした 3D LiDAR の点群。', '<code>/points</code>：按距离着色的 3D LiDAR 点云。'),
+          T('<code>/joint_states</code>: rodilla de cada pata.', '<code>/joint_states</code>: knee of each leg.', '<code>/joint_states</code>：各脚の膝。', '<code>/joint_states</code>：每条腿的膝关节。'),
+          SIM.imu, SIM.odom, SIM.cam,
+        ] },
+        { h: H.try, wide: true, p: T('En el laboratorio puedes empujarlo, pausarlo, girar la cámara arrastrando y activar la visión, la nube de puntos del LiDAR y los ejes TF.', 'In the lab you can push it, pause it, drag to orbit the camera and toggle the vision view, the LiDAR point cloud and the TF axes.', 'ラボでは、押す、一時停止する、ドラッグでカメラを回す、ビジョン表示・LiDAR の点群・TF 軸を切り替える、といった操作ができます。', '在实验室中，你可以推它、暂停、拖动旋转相机，并切换视觉画面、LiDAR 点云和 TF 坐标轴。') },
+      ],
+      tags: ['ROS 2', 'Gazebo', 'Isaac Sim', 'OpenCV', 'Three.js', 'LiDAR', 'IK'],
+      rel: ['sim-rover', 'sim-biped', 'sim-duck'],
+    },
+    {
+      id: 'sim-rover', sim: 'rover', group: 'sim', ico: 'RV', at: 'simlab', kind: SIM.kind,
+      tab: T('Rover marciano', 'Mars rover', '火星ローバー', '火星车'),
+      title: T('Rover marciano', 'Mars rover', '火星ローバー', '火星车'),
+      sum: T('Suspensión rocker-bogie sobre terreno irregular, dirección en las cuatro esquinas y una ruta planeada hasta cada muestra. Al llegar, el brazo planea su trayectoria, toma la muestra y la guarda.',
+        'Rocker-bogie suspension on rough terrain, four-corner steering and a planned route to each sample. On arrival, the arm plans its trajectory, picks up the sample and stores it.',
+        '凹凸地形を走るロッカー・ボギー式サスペンション、四隅の操舵、各サンプルまでの計画経路。到着するとアームが軌道を計画し、サンプルを採取して格納します。',
+        '摇臂-转向架悬架行驶于崎岖地形，四角转向，并规划到每个样本的路线。到达后，机械臂规划轨迹，拾取样本并收纳。'),
+      chips: [SIM.live, T('21 GDL', '21 DOF', '21 自由度', '21 自由度'), 'Rocker-bogie'],
+      links: [{ k: 'live', href: '#simlab', sim: 'rover', t: SIM.open }],
+      media: { img: ['sim/rover.webp', 1200, 675, '', T('Rover marciano con su brazo sobre el terreno simulado', 'Mars rover with its arm on the simulated terrain', 'シミュレーションの地形を走るアーム付き火星ローバー', '在仿真地形上带机械臂的火星车')], cap: T('Terreno procedural con rocas: los puntos azules son el LiDAR 2D y la línea naranja, la trayectoria planeada del brazo', 'Procedural terrain with rocks: the blue dots are the 2D LiDAR and the orange line is the planned arm trajectory', '岩のある手続き型の地形：青い点は 2D LiDAR、オレンジの線はアームの計画軌道です', '程序化生成的岩石地形：蓝点是 2D LiDAR，橙线是机械臂的规划轨迹') },
+      spec: [
+        [SIM.model, T('6 ruedas, 4 con dirección, y brazo de 4 GDL con pinza (21 GDL en total)', '6 wheels, 4 of them steered, and a 4-DOF arm with a gripper (21 DOF in total)', '6輪（うち4輪が操舵）と、グリッパ付き4自由度アーム（合計21自由度）', '6 个车轮（4 个可转向）和带夹爪的 4 自由度机械臂（共 21 自由度）')],
+        [T('Movilidad', 'Mobility', '走行', '移动'), T('Rocker-bogie · dirección en las 4 esquinas · 0.32 m/s', 'Rocker-bogie · four-corner steering · 0.32 m/s', 'ロッカー・ボギー · 四隅操舵 · 0.32 m/s', '摇臂-转向架 · 四角转向 · 0.32 m/s')],
+        [T('Navegación', 'Navigation', 'ナビゲーション', '导航'), T('Ruta planeada hasta la siguiente muestra, al estilo Nav2', 'Planned route to the next sample, Nav2-style', '次のサンプルまでの計画経路（Nav2 スタイル）', '规划到下一个样本的路线（Nav2 风格）')],
+        [T('Manipulación', 'Manipulation', 'マニピュレーション', '操作'), T('IK con la pinza vertical y trayectoria planeada antes de moverse, al estilo MoveIt', 'IK with a vertical gripper and a trajectory planned before moving, MoveIt-style', 'グリッパを垂直に保つ IK と、動く前に計画する軌道（MoveIt スタイル）', '夹爪保持竖直的 IK，运动前先规划轨迹（MoveIt 风格）')],
+        [SIM.sens, T('LiDAR 2D (360 haces, 10 Hz), cámara de navegación con pan/tilt e IMU', '2D LiDAR (360 beams, 10 Hz), pan/tilt navigation camera and IMU', '2D LiDAR（360ビーム、10 Hz）、パン・チルト式ナビカメラ、IMU', '2D LiDAR（360 束，10 Hz）、云台导航相机与 IMU')],
+        [L.platform, SIM.plat],
+        [SIM.flow, 'ROS 2 · Gazebo · MoveIt · OpenCV'],
+        [L.note, SIM.note],
+      ],
+      metrics: [
+        ['21', SIM.m.dof],
+        ['6', T('ruedas, 4 con dirección', 'wheels, 4 of them steered', '輪（うち4輪が操舵）', '个车轮，其中 4 个可转向')],
+        ['8', T('pasos por toma de muestra', 'steps per sample pickup', 'サンプル採取1回のステップ数', '每次采样的步骤数')],
+        ['0.32 m/s', SIM.m.speed],
+      ],
+      secs: [
+        { h: H.how, ul: [
+          T('Rocker-bogie: el balancín y el bogie de cada lado se acomodan al terreno en cada cuadro, y el chasis toma el promedio de ambos lados, como con la barra diferencial.', 'Rocker-bogie: each side’s rocker and bogie adapt to the terrain every frame, and the chassis takes the average of both sides, as the differential bar does.', 'ロッカー・ボギー：左右のロッカーとボギーが毎フレーム地形に合わせて動き、車体はディファレンシャルバーのように左右の平均の姿勢をとります。', '摇臂-转向架：每侧的摇臂和转向架每帧都贴合地形，车身取两侧的平均姿态，与差速杆的作用一样。'),
+          T('Dirección en las 4 esquinas según la curvatura de la ruta.', 'Four-corner steering that follows the curvature of the route.', '経路の曲率に合わせた四隅操舵。', '四角转向随路线曲率调整。'),
+          T('La ruta, al estilo Nav2, llega hasta la pose de parada frente a cada muestra; la meta se marca en el suelo.', 'The Nav2-style route runs to the stopping pose in front of each sample; the goal is marked on the ground.', 'Nav2 スタイルの経路は各サンプル手前の停止姿勢まで続き、ゴールは地面に表示されます。', 'Nav2 风格的路线通往每个样本前的停车位姿，目标点标在地面上。'),
+          T('La cámara del mástil sigue al objetivo más cercano y, durante la toma, a la muestra.', 'The mast camera tracks the nearest target and, during pickup, the sample.', 'マストカメラは最も近い対象を追い、採取中はサンプルを追います。', '桅杆相机跟踪最近的目标，采样时则跟踪样本。'),
+        ] },
+        { h: T('Toma de muestra', 'Sample pickup', 'サンプル採取', '样本拾取'), steps: [
+          T('Planear', 'Plan', '計画', '规划'), T('Alcanzar', 'Reach', '接近', '接近'), T('Bajar', 'Descend', '降下', '下降'), T('Sujetar', 'Grip', '把持', '夹取'),
+          T('Subir', 'Lift', '持ち上げ', '抬起'), T('Llevar a la caché', 'Carry to the cache', 'キャッシュへ運ぶ', '送往样本仓'), T('Soltar', 'Release', '解放', '释放'), T('Plegar', 'Stow', '格納', '收起'),
+        ], core: 3 },
+        { h: SIM.topics, ul: [
+          T('<code>/scan</code>: LiDAR 2D contra las rocas.', '<code>/scan</code>: 2D LiDAR against the rocks.', '<code>/scan</code>：岩に当たる 2D LiDAR。', '<code>/scan</code>：照射岩石的 2D LiDAR。'),
+          T('<code>/joint_states</code>: base, hombro, codo y muñeca del brazo.', '<code>/joint_states</code>: arm base, shoulder, elbow and wrist.', '<code>/joint_states</code>：アームのベース・肩・肘・手首。', '<code>/joint_states</code>：机械臂底座、肩、肘、腕。'),
+          SIM.imu, SIM.odom, SIM.cam,
+        ] },
+        { h: H.try, wide: true, p: T('En el laboratorio puedes pausarlo, girar la cámara arrastrando y activar la visión, el LiDAR y los ejes TF. Cada vez que llega a una muestra, el brazo la toma y la guarda en la caché.', 'In the lab you can pause it, drag to orbit the camera and toggle the vision view, the LiDAR and the TF axes. Each time it reaches a sample, the arm picks it up and stores it in the cache.', 'ラボでは、一時停止、ドラッグでのカメラ回転、ビジョン・LiDAR・TF 軸の切り替えができます。サンプルに着くたびに、アームがそれを拾ってキャッシュに格納します。', '在实验室中，你可以暂停、拖动旋转相机，并切换视觉画面、LiDAR 和 TF 坐标轴。每到达一个样本，机械臂就会拾取并放入样本仓。') },
+      ],
+      tags: ['ROS 2', 'Gazebo', 'MoveIt', 'Nav2', 'OpenCV', 'Three.js', 'Rocker-bogie'],
+      rel: ['sim-dog', 'donrover', 'kinetiq'],
     },
     {
       id: 'donrover', group: 'more', ico: 'DR', at: 'nasa', tab: 'Don Rover', title: 'Taller de Don Rover', kind: '@ns.crumbs', sum: '@ns.p',
@@ -752,7 +934,7 @@
   function linkHTML(l, i) {
     const cls = 'btn sm' + (i ? ' ghost' : '');
     if (l.k === 'cad') return `<button class="${cls}" type="button" data-cad="${l.cad}"><svg aria-hidden="true"><use href="#i-cube"/></svg>${I.t('ui.opencad')}</button>`;
-    if (l.k === 'live') return `<a class="${cls}" href="${l.href}">${say(l.t)}<svg aria-hidden="true"><use href="#i-right"/></svg></a>`;
+    if (l.k === 'live') return `<a class="${cls}" href="${l.href}"${l.sim ? ` data-sim="${l.sim}"` : ''}>${say(l.t)}<svg aria-hidden="true"><use href="#i-right"/></svg></a>`;
     const gh = l.k === 'gh';
     return `<a class="${cls}" href="${l.href}" target="_blank" rel="noopener">${gh ? '<svg aria-hidden="true"><use href="#i-gh"/></svg>' : ''}${l.t ? say(l.t) : 'GitHub'}${gh ? '' : '<svg aria-hidden="true"><use href="#i-arrow"/></svg>'}</a>`;
   }
@@ -841,7 +1023,7 @@
       ${secs.length ? `<div class="pj-secs">${secs.map(secHTML).join('')}</div>` : ''}
       ${p.tags && p.tags.length ? `<div class="pj-stack"><p class="label">${say(U.stack)}</p><ul class="tags">${p.tags.map(t => `<li>${say(t)}</li>`).join('')}</ul></div>` : ''}
       ${rel.length ? `<div class="pj-rel"><p class="label">${say(H.rel)}</p><div class="pl-grid">${rel.map(r => tileHTML(r, 'data-project')).join('')}</div></div>` : ''}
-      <footer class="pj-foot"><a href="#${p.at}"><svg aria-hidden="true"><use href="#i-left"/></svg>${say(U.inSite)}</a><button type="button" data-go="${next.id}">${say(U.next)} · ${esc(plain(next.tab))}<svg aria-hidden="true"><use href="#i-right"/></svg></button></footer>
+      <footer class="pj-foot"><a href="#${p.at}"${p.sim ? ` data-sim="${p.sim}"` : ''}><svg aria-hidden="true"><use href="#i-left"/></svg>${say(U.inSite)}</a><button type="button" data-go="${next.id}">${say(U.next)} · ${esc(plain(next.tab))}<svg aria-hidden="true"><use href="#i-right"/></svg></button></footer>
     </article>`;
   }
   function launcherHTML() {

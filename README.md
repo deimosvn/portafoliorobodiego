@@ -1,6 +1,6 @@
 # Portafolio · Diego Eduardo Martínez Cruz
 
-Ingeniería mecatrónica, robótica, inteligencia artificial y startups. Sitio estático en estilo de plano técnico, con una línea de manufactura 3D en el inicio, láminas de proyectos que se apilan al hacer scroll, un visor CAD con vista explosionada y una demo de AI Physics que aprende en vivo.
+Ingeniería mecatrónica, robótica, inteligencia artificial y startups. Sitio estático en estilo de plano técnico, con una línea de manufactura 3D en el inicio, una pestaña por sección, un visor de proyectos con mini pestañas, un visor CAD con vista explosionada, una biblioteca CAD, una demo de AI Physics que aprende en vivo y un laboratorio de simulación con cuatro robots.
 
 ## Estructura
 
@@ -12,10 +12,20 @@ assets/js/main.js       Tema, menú con indicador deslizante, láminas apiladas,
 assets/js/hero.js       Motion design del inicio: nombre cinético, frase rotativa, demo de Qubiko, reloj
 assets/js/cell.js       Escena 3D del inicio: línea de manufactura con cinco robots, sombras, cuadrícula azul y capa de visión artificial
 assets/js/blueprint.js  Modelos CAD con vista explosionada y visor CAD (Three.js r128)
+assets/js/projects.js   Visor de proyectos: cada proyecto se abre en una mini pestaña con su ficha completa (#p-qubiko)
+assets/js/cadlib.js     Biblioteca CAD: renders con «Ver más» y una ficha técnica por modelo
 assets/js/physics.js    Demo de AI Physics: robot autobalanceado que aprende con CEM
+assets/js/simlab.js     Laboratorio de simulación: bípedo, MicroDuck, perro robot y rover (Three.js r128)
+assets/img/             Capturas de proyectos; cad/ tiene los renders de la biblioteca y sim/ las capturas del laboratorio
 ```
 
 No necesita compilación ni dependencias: Three.js y las fuentes se cargan desde CDN.
+
+## Navegación
+
+Cada sección es una pestaña con su propio enlace (`#perfil`, `#startups`, `#ingenieria`, `#diseno`…). Los enlaces a un elemento dentro de una sección también funcionan: `#simlab` abre Ingeniería y baja al laboratorio, `#cad-lib` abre la biblioteca CAD.
+
+El visor de proyectos abre cada proyecto en una mini pestaña con resumen, ficha técnica, cifras, cómo funciona, tecnologías y proyectos relacionados. Se pueden abrir varias pestañas, compararlas, minimizarlas y compartir el enlace de cada una (`#p-donrover`, `#p-sim-rover`).
 
 ## Ver en local
 
@@ -29,8 +39,27 @@ Luego abre http://localhost:8000.
 
 Importa este repositorio en Vercel con el preset **Other**, sin comando de build y con el directorio de salida en la raíz. Cada push a `main` publica una nueva versión.
 
-Cuando cambies CSS o JS, sube el número de versión (`?v=2`) en `index.html` para que los navegadores descarguen los archivos nuevos.
+Cuando cambies CSS o JS, sube el número de versión (`?v=17`) en `index.html` para que los navegadores descarguen los archivos nuevos.
 
 ## Editar los modelos CAD
 
 Cada diseño está en el objeto `DESIGNS` de `assets/js/blueprint.js`. Cada pieza tiene número, nombre (`n`), material (`m`), proceso (`p`), cantidad (`q`) y dirección de explosión (`ex`). Los modelos de cohete, rover, brazo y robot de fútbol son estudios de diseño; el módulo HER-DS1 es conceptual.
+
+## Editar los proyectos del visor
+
+Cada proyecto es una entrada del arreglo `LIST` en `assets/js/projects.js`: `id`, grupo, pestaña, título, resumen, chips, enlaces, imagen, ficha técnica (`spec`), cifras (`metrics`), secciones (`secs`), tecnologías (`tags`) y relacionados (`rel`). Los textos van en los cuatro idiomas con `T('es', 'en', 'ja', 'zh')` o con una clave de `i18n.js` (`'@q.desc'`).
+
+## Biblioteca CAD
+
+Los modelos están en el arreglo `M` de `assets/js/cadlib.js`, con su render en `assets/img/cad/` (imagen completa y miniatura `-t`). Las fichas describen solo lo que se ve en cada render: no llevan cotas, masas ni materiales de ingeniería.
+
+## Laboratorio de simulación
+
+`assets/js/simlab.js` construye la escena la primera vez que el laboratorio entra en pantalla. Incluye:
+
+- Cuatro robots: humanoide bípedo (19 GDL), MicroDuck (14 GDL), perro robot (12 GDL) y rover marciano (21 GDL), con marchas por fase, cinemática inversa analítica y recuperación ante empujones.
+- Rover con suspensión rocker-bogie, dirección en las cuatro esquinas, ruta al estilo Nav2 y un brazo que planea su trayectoria, toma muestras y las guarda (al estilo MoveIt).
+- LiDAR 3D de 16 anillos en el perro y LiDAR 2D en el rover; cámara a bordo con filtro Sobel y detecciones con distancia.
+- HUD con tópicos estilo ROS 2 (`/clock`, `/odom`, `/imu`, `/scan`, `/points`, `/joint_states`), ejes TF, tema claro y oscuro, y pausa automática con movimiento reducido.
+
+Es una réplica interactiva en el navegador: los valores que muestra son los del modelo simulado, no mediciones de un robot físico.
