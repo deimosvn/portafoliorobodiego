@@ -8,6 +8,8 @@
   const view = root && root.querySelector('.lab-view');
   const canvas = view && view.querySelector('.lab-gl');
   if (!T || !canvas) return;
+  // hasta que la escena se construye, el panel de abajo guarda su lugar (así la página no salta al llegar)
+  root.classList.add('lab-wait');
   const I = window.i18n || { t: k => k, tr: s => s, lang: 'es', locale: 'es-MX' };
   const html = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

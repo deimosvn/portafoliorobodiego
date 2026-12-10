@@ -8,7 +8,7 @@ Ingeniería mecatrónica, robótica, inteligencia artificial y startups. Sitio e
 index.html              Página completa
 assets/css/styles.css   Estilos (tema claro y oscuro)
 assets/js/i18n.js       Idiomas (español, inglés, japonés y chino) y cambio de idioma
-assets/js/main.js       Tema, menú con indicador deslizante, láminas apiladas, contadores y cuadrículas azules animadas
+assets/js/main.js       Tema, pestañas con transición, menú con píldora elástica, apariciones al hacer scroll, láminas apiladas, contadores y cuadrículas azules animadas
 assets/js/hero.js       Motion design del inicio: nombre cinético, frase rotativa, demo de Qubiko, reloj
 assets/js/cell.js       Escena 3D del inicio: línea de manufactura con cinco robots, sombras, cuadrícula azul y capa de visión artificial
 assets/js/blueprint.js  Modelos CAD con vista explosionada y visor CAD (Three.js r128)
@@ -16,6 +16,7 @@ assets/js/projects.js   Visor de proyectos: cada proyecto se abre en una mini pe
 assets/js/cadlib.js     Biblioteca CAD: renders con «Ver más» y una ficha técnica por modelo
 assets/js/physics.js    Demo de AI Physics: robot autobalanceado que aprende con CEM
 assets/js/simlab.js     Laboratorio de simulación: bípedo, MicroDuck, perro robot y rover (Three.js r128)
+assets/js/motion.js     Microinteracciones: relleno de botones desde el cursor, borde de luz en tarjetas, fotos con fundido y cinta de logos que sigue al scroll
 assets/img/             Capturas de proyectos; cad/ tiene los renders de la biblioteca y sim/ las capturas del laboratorio
 ```
 
@@ -39,7 +40,19 @@ Luego abre http://localhost:8000.
 
 Importa este repositorio en Vercel con el preset **Other**, sin comando de build y con el directorio de salida en la raíz. Cada push a `main` publica una nueva versión.
 
-Cuando cambies CSS o JS, sube el número de versión (`?v=17`) en `index.html` para que los navegadores descarguen los archivos nuevos.
+Cuando cambies CSS o JS, sube el número de versión (`?v=18`) en `index.html` para que los navegadores descarguen los archivos nuevos.
+
+## Movimiento
+
+Las curvas de movimiento viven en variables de `styles.css`: `--ease-x` para salidas suaves y `--spring`, `--spring-soft` y `--spring-pop` para resortes (curvas `linear()` calculadas a partir de un resorte amortiguado, con una curva de respaldo para navegadores sin soporte).
+
+- **Cambio de pestaña:** View Transitions. La página anterior se encoge y se desenfoca sobre un fondo de escenario; la nueva entra de lado con un resorte (hacia la izquierda o la derecha según el orden de las pestañas).
+- **Apariciones:** cada bloque sube, se enfoca y crece un poco al entrar en pantalla, en cascada; los títulos suben palabra por palabra desde una máscara (en japonés y chino, línea completa).
+- **Visor de proyectos:** la ventana crece desde la tarjeta que lo abrió, se encoge hacia el dock al minimizar y baja con un fundido al cerrar.
+- **Menú:** la píldora activa se estira hacia la pestaña nueva y se recoge al llegar; otra más tenue sigue al cursor.
+- **Índice:** se abre en un círculo que nace en su botón.
+
+Con movimiento reducido (`prefers-reduced-motion`) todo aparece sin animación.
 
 ## Editar los modelos CAD
 

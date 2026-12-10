@@ -7,6 +7,12 @@
   const I = window.i18n || { t: k => k, tr: s => s, lang: 'es', locale: 'es-MX' };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LI = { es: 0, en: 1, ja: 2, zh: 3 };
+  // Movimiento de la ventana: crece desde la tarjeta que la abrió (o desde el dock) y al cerrarse se hunde,
+  // o se encoge hacia la esquina del dock al minimizarla
+  const win = dlg.querySelector('.pv-win');
+  const SPRING = (window.CSS && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)') &&
+    getComputedStyle(document.documentElement).getPropertyValue('--spring-soft').trim()) || 'cubic-bezier(.2,.95,.3,1)';
+  let from = null, exiting = null, exitAfter = null;
   const T = (es, en, ja, zh) => [es, en, ja, zh];
   // Texto en el idioma actual: arreglo [es, en, ja, zh], clave existente de i18n ('@q.desc') o texto neutro
   const say = v => (v == null ? '' : Array.isArray(v) ? (v[LI[I.lang] || 0] != null ? v[LI[I.lang] || 0] : v[0]) : (typeof v === 'string' && v[0] === '@' ? I.t(v.slice(1)) : String(v)));
@@ -826,7 +832,10 @@
     fresh = id;
   }
   function setActive(id, writeHash) {
-    if (active && active !== id) scrolls[active] = body.scrollTop;
+    if (active && active !== id) {
+      scrolls[active] = body.scrollTop;
+      body.dataset.dir = tabs.indexOf(id) < tabs.indexOf(active) ? 'back' : 'fwd';
+    } else body.dataset.dir = 'up';
     active = id; used[id] = ++seq;
     syncTabs(); render();
     if (writeHash && window.site) window.site.setHash('#p-' + id);
@@ -842,9 +851,83 @@
     if (state !== 'open') {
       state = 'open';
       dock.hidden = true;
+      const showing = dlg.open;
+      abortExit();
       if (!dlg.open) dlg.showModal();
+      if (!showing) enter();
       focusActive();
     }
+  }
+  // Guarda de dónde sale la ventana: la tarjeta que contiene al botón (si cabe en pantalla) o el botón mismo
+  function grab(el) {
+    if (reduce || !el) return;
+    const card = el.closest('.cl-card, .mini, .hb, .area') || el;
+    const r = card.getBoundingClientRect();
+    from = { r: r.height && r.height < innerHeight * 0.9 ? r : el.getBoundingClientRect(), t: performance.now() };
+  }
+  // Una capa del color de la ventana crece desde el origen hasta el marco de la ventana; encima aparece la ventana
+  function enter() {
+    const src = from && performance.now() - from.t < 1500 ? from.r : null;
+    from = null;
+    if (reduce || !win.animate) return;
+    if (!src) {
+      win.animate([
+        { opacity: 0, transform: 'translateX(-50%) translateY(26px) scale(.965)', filter: 'blur(8px)' },
+        { opacity: 1, transform: 'translateX(-50%)', filter: 'blur(0px)' },
+      ], { duration: 700, easing: SPRING, fill: 'backwards' });
+      return;
+    }
+    const W = win.getBoundingClientRect();
+    const rad = parseFloat(getComputedStyle(win).borderTopLeftRadius) || 0;
+    const ins = (r, k) => `inset(${r.top.toFixed(1)}px ${(innerWidth - r.right).toFixed(1)}px ${(innerHeight - r.bottom).toFixed(1)}px ${r.left.toFixed(1)}px round ${k}px)`;
+    const g = document.createElement('div');
+    g.className = 'pv-ghost';
+    dlg.insertBefore(g, win);
+    g.animate([{ clipPath: ins(src, 16), opacity: 0.6 }, { clipPath: ins(W, rad), opacity: 1 }], { duration: 680, easing: SPRING, fill: 'forwards' });
+    g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 640, fill: 'forwards', composite: 'replace' })
+      .finished.then(() => g.remove(), () => g.remove());
+    win.animate([
+      { opacity: 0, transform: 'translateX(-50%) translateY(16px) scale(.985)', filter: 'blur(8px)' },
+      { opacity: 1, transform: 'translateX(-50%)', filter: 'blur(0px)' },
+    ], { duration: 520, delay: 250, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+  }
+  // Salida animada; el diálogo se cierra (y se limpia) cuando termina. Si se vuelve a abrir antes, se cancela.
+  function shut(kind, after) {
+    // si ya se está yendo (p. ej. minimizando) y llega otra orden, al terminar corre la más reciente
+    if (exiting) { exitAfter = after; return; }
+    if (!dlg.open) { if (after) after(); return; }
+    if (reduce || !win.animate) { dlg.close(); if (after) after(); return; }
+    const W = win.getBoundingClientRect();
+    let kf, opt;
+    if (kind === 'min') {
+      const tx = innerWidth - 120 - (W.left + W.width / 2), ty = innerHeight - 40 - (W.top + W.height / 2);
+      kf = [{ transform: 'translateX(-50%)', opacity: 1, borderRadius: getComputedStyle(win).borderTopLeftRadius },
+        { transform: `translateX(-50%) translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(.06)`, opacity: 0, borderRadius: '200px' }];
+      opt = { duration: 480, easing: 'cubic-bezier(.65,0,.8,.3)', fill: 'forwards' };
+    } else {
+      kf = [{ transform: 'translateX(-50%)', opacity: 1, filter: 'blur(0px)' },
+        { transform: 'translateX(-50%) translateY(22px) scale(.96)', opacity: 0, filter: 'blur(8px)' }];
+      opt = { duration: 300, easing: 'cubic-bezier(.4,0,.9,.4)', fill: 'forwards' };
+    }
+    dlg.classList.add('is-closing');
+    const a = win.animate(kf, opt);
+    exiting = a; exitAfter = after;
+    a.finished.then(() => {
+      if (exiting !== a) return;
+      const done = exitAfter;
+      exiting = null; exitAfter = null;
+      dlg.classList.remove('is-closing');
+      dlg.close();
+      a.cancel();
+      if (done) done();
+    }, () => {});
+  }
+  function abortExit() {
+    if (!exiting) return;
+    const a = exiting;
+    exiting = null; exitAfter = null;
+    dlg.classList.remove('is-closing');
+    a.cancel();
   }
   function closeTab(id) {
     const i = tabs.indexOf(id);
@@ -862,17 +945,17 @@
     const was = state;
     state = 'closed'; tabs = []; active = null;
     for (const k in scrolls) delete scrolls[k];
-    if (dlg.open) dlg.close();
     dock.hidden = true;
-    syncTabs(); body.innerHTML = '';
+    // la ficha sigue visible mientras la ventana se va; después se vacía
+    shut('close', () => { if (state === 'closed') { syncTabs(); body.innerHTML = ''; } });
     if (!fromRoute && was === 'open') restoreHash();
   }
   function minimize() {
     if (state !== 'open') return;
     scrolls[active] = body.scrollTop;
     state = 'min';
-    if (dlg.open) dlg.close();
-    updateDock(); dock.hidden = false;
+    updateDock();
+    shut('min', () => { if (state === 'min') dock.hidden = false; });
     restoreHash();
   }
   // El router llama a hide() cuando la URL vuelve a una sección: el visor se cierra sin tocar el historial
@@ -1093,6 +1176,8 @@
     body.setAttribute('aria-labelledby', 'pvt-' + active);
     if (p) hydrate(p);
     if (reduce) body.querySelectorAll('svg').forEach(s => { if (s.pauseAnimations) s.pauseAnimations(); });
+    // al abrir la ventana, el contenido espera a que la ventana termine de aparecer
+    body.style.setProperty('--pjd', dlg.open && !exiting ? '0ms' : '260ms');
     if (!keep && !reduce && body.firstElementChild) body.firstElementChild.classList.add('is-in');
     body.scrollTo({ top, behavior: 'instant' });
     setPath();
@@ -1107,10 +1192,10 @@
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0) return;
     const b = e.target.closest('[data-project]');
-    if (b) { e.preventDefault(); launch(b.dataset.project); return; }
+    if (b) { e.preventDefault(); if (state !== 'open') grab(b); launch(b.dataset.project); return; }
     // las tarjetas de "Más proyectos" se abren con un clic en cualquier parte
     const card = e.target.closest('.mini');
-    if (card && !e.target.closest('a, button')) { const ob = card.querySelector('[data-project]'); if (ob) launch(ob.dataset.project); }
+    if (card && !e.target.closest('a, button')) { const ob = card.querySelector('[data-project]'); if (ob) { grab(card); launch(ob.dataset.project); } }
   });
   body.addEventListener('click', e => {
     const o = e.target.closest('[data-open]');
@@ -1161,7 +1246,7 @@
     } else if (act === 'min') minimize();
     else if (act === 'close') closeAll();
   });
-  dock.addEventListener('click', () => { if (active && window.site) window.site.go('#p-' + active, { pv: 1 }); else if (active) open(active); });
+  dock.addEventListener('click', () => { grab(dock); if (active && window.site) window.site.go('#p-' + active, { pv: 1 }); else if (active) open(active); });
   dlg.addEventListener('cancel', e => { e.preventDefault(); closeAll(); });
   dlg.addEventListener('close', () => { if (state === 'open') closeAll(); });
   // un clic fuera de la ventana la cierra (solo si el clic empezó y terminó fuera)

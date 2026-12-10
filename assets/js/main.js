@@ -73,29 +73,42 @@
   }
   const topbar = document.querySelector('.topbar');
   const headH = () => (topbar ? topbar.offsetHeight : 0) + 14;
-  // Las láminas fijas (sticky) reportan su posición pegada, no la real: se mide con el elemento en su lugar
+  // Posición de layout: se suma offsetTop hasta el documento, así no cuentan los desplazamientos de las
+  // apariciones (un bloque que aún no entra está corrido hacia abajo). Las láminas fijas (sticky) reportan
+  // su posición pegada, no la real: se miden con el elemento en su lugar.
   const yOf = el => {
     const st = getComputedStyle(el).position === 'sticky';
     if (st) el.style.position = 'static';
-    const y = el.getBoundingClientRect().top + scrollY - headH();
+    let y = 0;
+    for (let n = el; n; n = n.offsetParent) y += n.offsetTop + (n.offsetParent ? n.offsetParent.clientTop : 0);
     if (st) el.style.position = '';
-    return y;
+    return y - headH();
   };
   function scrollToY(y, smooth) {
     y = Math.max(0, Math.round(y));
     if (lenis) {
-      // si un visor se acaba de cerrar, Lenis aún está detenido (su observador corre después): se reanuda aquí
-      if (!document.querySelector('dialog[open]')) lenis.start();
+      // si un visor se acaba de cerrar o se está yendo, Lenis aún está detenido (su observador corre después): se reanuda aquí
+      if (!document.querySelector('dialog[open]:not(.is-closing)')) lenis.start();
       lenis.scrollTo(y, smooth ? { duration: 1.1 } : { immediate: true, force: true });
     }
     else window.scrollTo({ top: y, behavior: smooth && !reduce ? 'smooth' : 'instant' });
   }
   // Los visores (CAD y proyectos) y el índice detienen el desplazamiento de la página
   const index = document.getElementById('index');
+  // el índice se abre en un círculo que nace en su botón
+  if (index) index.addEventListener('beforetoggle', e => {
+    if (e.newState !== 'open') return;
+    const b = document.querySelector('.idx-btn'), r = b && b.getBoundingClientRect();
+    if (r && r.width) {
+      index.style.setProperty('--ox', Math.round(r.left + r.width / 2) + 'px');
+      index.style.setProperty('--oy', Math.round(r.top + r.height / 2) + 'px');
+    }
+  });
   if (lenis) {
     ['cad', 'pv'].forEach(id => {
       const d = document.getElementById(id);
-      if (d) new MutationObserver(() => (document.querySelector('dialog[open]') ? lenis.stop() : lenis.start())).observe(d, { attributes: true, attributeFilter: ['open'] });
+      // la página vuelve a moverse en cuanto el visor empieza a irse (is-closing), no hasta que termina
+      if (d) new MutationObserver(() => (document.querySelector('dialog[open]:not(.is-closing)') ? lenis.stop() : lenis.start())).observe(d, { attributes: true, attributeFilter: ['open', 'class'] });
     });
     if (index) index.addEventListener('toggle', e => (e.newState === 'open' ? lenis.stop() : lenis.start()));
   }
@@ -111,17 +124,33 @@
   const pageOf = id => { const el = id && document.getElementById(id); return el ? el.closest('main > .page') : null; };
   let cur = null, lastHash = null;
 
-  // Píldora que se desliza dentro de la barra de pestañas hasta la sección actual
+  // Píldora que se desliza hasta la sección actual. Sus dos bordes viajan con un desfase (el de adelante sale
+  // primero), así se estira en el camino y se recoge al llegar. Otra píldora, más tenue, sigue al cursor.
+  const tabX = a => {
+    const r = a.getBoundingClientRect(), m = menu.getBoundingClientRect();
+    const x = r.left - m.left - menu.clientLeft + menu.scrollLeft;
+    return [x, x + r.width];
+  };
+  // sin transición en el primer acomodo (y en el primer paso de la píldora del cursor)
+  const jump = cls => { menu.classList.add(cls); void menu.offsetWidth; requestAnimationFrame(() => menu.classList.remove(cls)); };
+  let indL = null;
   function placeInd(center) {
     if (!menu) return;
     const a = menu.querySelector('a[aria-current="page"]');
     if (!a || !a.offsetWidth) { menu.style.setProperty('--io', '0'); return; }
-    const r = a.getBoundingClientRect(), m = menu.getBoundingClientRect();
-    const x = r.left - m.left - menu.clientLeft + menu.scrollLeft;
-    menu.style.setProperty('--ix', x.toFixed(1) + 'px');
-    menu.style.setProperty('--iw', r.width.toFixed(1) + 'px');
+    const [x, xr] = tabX(a);
+    if (indL == null) menu.classList.add('ind-jump');
+    else if (Math.abs(x - indL) > 1) {
+      const right = x > indL;
+      menu.style.setProperty('--dl', right ? '80ms' : '0ms');
+      menu.style.setProperty('--dr', right ? '0ms' : '80ms');
+    }
+    menu.style.setProperty('--il', x.toFixed(1) + 'px');
+    menu.style.setProperty('--ir', xr.toFixed(1) + 'px');
     menu.style.setProperty('--io', '1');
-    if (center && menu.scrollWidth > menu.clientWidth + 2) menu.scrollTo({ left: x - (menu.clientWidth - r.width) / 2, behavior: reduce ? 'auto' : 'smooth' });
+    if (indL == null) jump('ind-jump');
+    indL = x;
+    if (center && menu.scrollWidth > menu.clientWidth + 2) menu.scrollTo({ left: x - (menu.clientWidth - (xr - x)) / 2, behavior: reduce ? 'auto' : 'smooth' });
   }
   // Bordes desvanecidos cuando la barra de pestañas tiene más contenido a los lados
   function edges() {
@@ -131,6 +160,20 @@
     menu.classList.toggle('fade-r', max > 2 && menu.scrollLeft < max - 4);
   }
   if (menu) menu.addEventListener('scroll', edges, { passive: true });
+  if (menu && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let hovOn = false;
+    menu.addEventListener('pointerover', e => {
+      const a = e.target.closest('a');
+      if (!a || !menu.contains(a)) return;
+      const [x, xr] = tabX(a);
+      if (!hovOn) menu.classList.add('hov-jump');
+      menu.style.setProperty('--pl', x.toFixed(1) + 'px');
+      menu.style.setProperty('--pr', xr.toFixed(1) + 'px');
+      menu.style.setProperty('--ho', '1');
+      if (!hovOn) { hovOn = true; jump('hov-jump'); }
+    });
+    menu.addEventListener('pointerleave', () => { hovOn = false; menu.style.setProperty('--ho', '0'); });
+  }
 
   function setTitle() { if (cur) document.title = cur.id === 'inicio' ? NAME : label(cur) + ' · ' + NAME; }
   function markNav() {
@@ -154,7 +197,7 @@
       if (from && from.id === 'inicio') root.classList.add('hero-seen');
       cur = page;
       root.dataset.page = page.id;
-      markNav(); setTitle(); measureOffsets();
+      markNav(); setTitle(); arm(page);
       scrollToY(inner ? yOf(inner) : 0, false);
       if (lenis) lenis.resize();
       update();
@@ -228,42 +271,69 @@
   }
   fillPagers();
 
+  // ---------- aparición del contenido: cada bloque entra cuando llega a la pantalla, escalonado ----------
+  // Se arma otra vez cada vez que se muestra una pestaña, así cada hoja tiene su propia entrada.
+  const anims = reduce ? [] : [...document.querySelectorAll('[data-anim]')];
+  if (anims.length) root.classList.add('anim');
+  let armedAt = 0;
+  const io = anims.length && 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    const vis = entries.filter(en => en.isIntersecting)
+      .sort((a, b) => (a.boundingClientRect.top - b.boundingClientRect.top) || (a.boundingClientRect.left - b.boundingClientRect.left));
+    // recién cambiada la pestaña, el contenido espera a que la hoja nueva termine de llegar
+    const base = performance.now() - armedAt < 500 ? 150 : 0;
+    vis.forEach((en, i) => {
+      io.unobserve(en.target);
+      en.target.style.setProperty('--rd', (base + Math.min(i, 8) * 85) + 'ms');
+      en.target.classList.add('is-shown');
+    });
+  }, { rootMargin: '0px 0px -7% 0px' }) : null;
+  if (!io) anims.forEach(el => el.classList.add('is-shown'));
+  function arm(page) {
+    if (!io) return;
+    armedAt = performance.now();
+    anims.forEach(el => {
+      if (!page.contains(el)) return;
+      el.classList.remove('is-shown');
+      io.observe(el);
+    });
+  }
+
+  // Títulos de sección: cada palabra en su propia máscara. En japonés y chino (sin espacios) entra la línea completa.
+  const heads = anims.filter(el => el.dataset.anim === 'head').map(el => el.querySelector('.h2')).filter(Boolean);
+  function splitWords(h) {
+    h.classList.remove('is-split');
+    h.removeAttribute('aria-label');
+    if (/^(ja|zh)/.test(I.lang || root.lang || '')) return;
+    const text = h.textContent.replace(/\s+/g, ' ').trim();
+    let wi = 0;
+    const walk = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(t => {
+          if (!t) return;
+          if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(' ')); return; }
+          const w = document.createElement('span'), i = document.createElement('i');
+          w.className = 'w'; i.textContent = t; i.style.setProperty('--wi', wi++);
+          w.appendChild(i); frag.appendChild(w);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1 && !n.classList.contains('w')) walk(n);
+    });
+    walk(h);
+    h.setAttribute('aria-label', text);
+    h.classList.add('is-split');
+  }
+  heads.forEach(splitWords);
+
   // ---------- elementos que reaccionan al scroll dentro de la pestaña ----------
   const progress = document.querySelector('.progress');
   const stacks = [...document.querySelectorAll('[data-stack]')].map(s => [...s.children]);
   const stackMQ = matchMedia('(min-width: 1000px) and (min-height: 760px)');
-  const anims = reduce ? [] : [...document.querySelectorAll('[data-anim]')];
-  if (anims.length) root.classList.add('anim');
   const heroPlate = document.querySelector('.hero-plate');
   let lastHp = -1;
 
-  // Desfase escalonado para tarjetas en la misma fila de una cuadrícula
-  function measureOffsets() {
-    anims.forEach(el => {
-      const p = el.parentElement, cs = getComputedStyle(p);
-      let off = 0;
-      if (cs.display === 'grid' && cs.gridAutoFlow.indexOf('column') === -1) {
-        const cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length || 1;
-        const idx = [...p.children].filter(c => c.hasAttribute('data-anim')).indexOf(el);
-        off = (idx % cols) * 70;
-      }
-      el._off = off;
-    });
-  }
-
   function update() {
     const h = innerHeight;
-    // aparición de títulos, tarjetas y dibujos (solo en la pestaña visible)
-    anims.forEach(el => {
-      if (cur && !cur.contains(el)) return;
-      const r = el.getBoundingClientRect();
-      let e;
-      if (r.top > h + 60) e = 0;
-      else if (r.bottom < -60) e = 1;
-      else e = easeOut(clamp01((h - r.top - (el._off || 0) * 0.6) / (h * 0.28)));
-      if (Math.abs(e - (el._e ?? -1)) > 0.002) { el._e = e; el.style.setProperty('--e', e.toFixed(3)); }
-    });
-
     // láminas apiladas
     stacks.forEach(sheets => sheets.forEach((s, i) => {
       let p = 0;
@@ -283,18 +353,18 @@
 
     const max = root.scrollHeight - h;
     if (progress) progress.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0);
+    root.classList.toggle('scrolled', scrollY > 8);
   }
   let ticking = false;
   const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; update(); }); } };
   addEventListener('scroll', request, { passive: true });
-  addEventListener('resize', () => { measureOffsets(); placeInd(); edges(); request(); });
-  document.addEventListener('langchange', () => { fillPagers(); setTitle(); measureOffsets(); placeInd(); edges(); request(); });
+  addEventListener('resize', () => { placeInd(); edges(); request(); });
+  document.addEventListener('langchange', () => { heads.forEach(splitWords); fillPagers(); setTitle(); placeInd(); edges(); request(); });
   // las fuentes cambian el ancho de las pestañas: se vuelve a medir cuando terminan de cargar
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { placeInd(true); edges(); });
 
   window.site = { go, setHash, route, current: () => (cur ? cur.id : 'inicio'), scrollTo: (el, smooth = true) => scrollToY(yOf(el), smooth && !reduce) };
   route('init');
-  measureOffsets();
   update();
 
   // ---------- contadores ----------
