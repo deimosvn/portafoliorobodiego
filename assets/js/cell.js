@@ -936,7 +936,10 @@
     hudT -= dt; if (hudT <= 0) { hud(); hudT = 0.2; }
     if (running) raf = requestAnimationFrame(frame);
   }
-  function start() { if (running || reduce) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+  // mientras la tarjeta de presentación está abierta (y mientras sale) la línea espera: así su entrada se ve completa
+  // y la salida de la tarjeta no compite por cuadros con la escena 3D
+  const held = () => root.classList.contains('intro-on');
+  function start() { if (running || reduce || held()) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
   function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
   size(); draw(); hud();
   document.addEventListener('langchange', () => { labelCalls(); relabel(); if (!running) draw(); });
@@ -947,4 +950,5 @@
   let inView = true;
   new IntersectionObserver(([en]) => { inView = en.isIntersecting; inView && !document.hidden ? start() : stop(); }).observe(stage);
   document.addEventListener('visibilitychange', () => { inView && !document.hidden ? start() : stop(); });
+  document.addEventListener('intro:done', () => { if (inView && !document.hidden) start(); });
 })();

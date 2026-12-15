@@ -7,6 +7,7 @@ Ingeniería mecatrónica, robótica, inteligencia artificial y startups. Sitio e
 ```
 index.html              Página completa
 assets/css/styles.css   Estilos (tema claro y oscuro)
+assets/js/intro.js      Tarjeta de presentación (celular): un dron la entrega, dos brazos la sostienen, un pórtico la graba con láser y una cámara la inspecciona
 assets/js/i18n.js       Idiomas (español, inglés, japonés y chino) y cambio de idioma
 assets/js/main.js       Tema, pestañas con transición, menú con píldora elástica, apariciones al hacer scroll, láminas apiladas, contadores y cuadrículas azules animadas
 assets/js/hero.js       Motion design del inicio: nombre cinético, frase rotativa, demo de Qubiko, reloj
@@ -40,7 +41,26 @@ Luego abre http://localhost:8000.
 
 Importa este repositorio en Vercel con el preset **Other**, sin comando de build y con el directorio de salida en la raíz. Cada push a `main` publica una nueva versión.
 
-Cuando cambies CSS o JS, sube el número de versión (`?v=18`) en `index.html` para que los navegadores descarguen los archivos nuevos.
+Cuando cambies CSS o JS, sube el número de versión (`?v=19`) en `index.html` para que los navegadores descarguen los archivos nuevos.
+
+## Tarjeta de presentación
+
+En celular, al abrir el portafolio en el inicio aparece primero una tarjeta de presentación que arma una pequeña línea robótica en unos 4.5 segundos:
+
+1. **Entrega:** un dron trae la tarjeta en blanco colgando de cuatro cables y dos brazos colaborativos la toman con ventosas.
+2. **Grabado:** los brazos la levantan y el pórtico de arriba graba el texto con láser, de izquierda a derecha.
+3. **Inspección:** una cámara la revisa, aparece el recuadro de detección y el sello de calidad.
+4. **Listo:** la cámara se acerca a la tarjeta y queda flotando; se puede inclinar con el dedo o con el giroscopio.
+
+Tocar la tarjeta abre el portafolio con una transición de puertas. Un toque en el escenario adelanta el armado; **Saltar** o la tecla Escape la cierran en cualquier momento.
+
+- Sale una vez por sesión, en pantallas de hasta 760 px de ancho (o celulares en horizontal) y solo si el enlace no apunta a otra sección.
+- Con `?tarjeta` en la URL aparece siempre, también en computadora (`https://…/?tarjeta`).
+- En Contacto, el botón **Ver mi tarjeta de presentación** la vuelve a mostrar.
+- Con movimiento reducido aparece ya armada y sin animación.
+- Si el script falla o tarda en cargar, la página se muestra igual: la tarjeta nunca deja a nadie atrapado.
+
+El texto de la tarjeta está en `index.html` (dentro de `#iCard`); el puesto y el área se traducen con las claves `card.role` y `card.field` de `i18n.js`, y los textos del tablero con las claves `intro.*`. La línea de tiempo (`TL`) y las medidas de la escena están al inicio de `assets/js/intro.js`.
 
 ## Movimiento
 
